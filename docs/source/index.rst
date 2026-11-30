@@ -171,8 +171,19 @@ and the whole environment takes about 1.4 GB. With uv, add
 On macOS and Windows the PyTorch wheels on PyPI carry no CUDA libraries, so
 ``pip install juturna "juturna-nodes[audio-file,vad-silero,transcriber-whisper]"`` is enough.
 
+To test it, download
+`Armstrong Small Step <https://commons.wikimedia.org/wiki/File:Armstrong_Small_Step.ogg>`_
+from Wikimedia Commons: 24 seconds of Neil Armstrong stepping onto the Moon,
+recorded by NASA and in the public domain.
+
+.. code-block:: console
+
+    $ curl -L -o Armstrong_Small_Step.ogg \
+          https://upload.wikimedia.org/wikipedia/commons/d/dd/Armstrong_Small_Step.ogg
+
 A pipeline is a list of nodes and the links between them. Save this as
-``pipeline.json``, and point ``file_source`` to an audio file in English:
+``pipeline.json``, next to the audio file. To use your own, point
+``file_source`` to an audio file in English:
 
 .. code-block:: json
 
@@ -184,7 +195,7 @@ A pipeline is a list of nodes and the links between them. Save this as
         "folder": "./run",
         "nodes": [
           { "name": "audio", "type": "AudioFile",
-            "configuration": { "file_source": "sample.wav", "block_size": 2 } },
+            "configuration": { "file_source": "Armstrong_Small_Step.ogg", "block_size": 2 } },
           { "name": "vad", "type": "VadSilero",
             "configuration": { "min_silence_duration_ms": 500 } },
           { "name": "whisper", "type": "TranscriberWhisper",

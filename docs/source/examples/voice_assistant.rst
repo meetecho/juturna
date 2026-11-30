@@ -69,6 +69,12 @@ then pull the model of the example:
 
     $ ollama pull qwen2.5:1.5b
 
+The Ollama server must be running when the pipeline starts: the desktop app
+and the Linux service start it; if it is not running, run ``ollama serve``
+in a terminal of its own.
+``PrompterOllama`` loads the model on warmup, so without the server the
+pipeline does not start.
+
 Models
 ------
 
@@ -173,7 +179,21 @@ Choose a model
 Any model served by Ollama works: pull it and change ``model_name``, nothing
 else in the pipeline changes. Larger models answer more reliably, and take
 longer and more memory for each answer. ``qwen2.5:1.5b`` is the default of
-``PrompterOllama``.
+``PrompterOllama``. For the smallest model of the table below:
+
+.. code-block:: console
+
+    $ ollama pull qwen2.5:0.5b
+
+.. code-block:: json
+
+    { "name": "llm", "type": "PrompterOllama",
+      "configuration": { "model_name": "qwen2.5:0.5b" } }
+
+``PrompterOllama`` reaches Ollama at ``endpoint``, ``http://localhost:11434``
+by default. For a server on another machine, set it to the base address of
+that server, such as ``"endpoint": "http://192.168.1.20:11434"``, without
+the ``/api/chat`` path: the node adds it.
 
 .. list-table::
     :header-rows: 1

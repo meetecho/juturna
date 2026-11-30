@@ -77,9 +77,19 @@ uv pip install juturna "juturna-nodes[audio-file,vad-silero,transcriber-whisper]
 On macOS and Windows the PyTorch wheels on PyPI carry no CUDA libraries, so
 `pip install juturna "juturna-nodes[audio-file,vad-silero,transcriber-whisper]"` is enough.
 
+To test it, download
+[Armstrong Small Step](https://commons.wikimedia.org/wiki/File:Armstrong_Small_Step.ogg)
+from Wikimedia Commons: 24 seconds of Neil Armstrong stepping onto the Moon,
+recorded by NASA and in the public domain.
+
+```bash
+curl -L -o Armstrong_Small_Step.ogg \
+    https://upload.wikimedia.org/wikipedia/commons/d/dd/Armstrong_Small_Step.ogg
+```
+
 A pipeline is a JSON file that lists nodes and the links between them. Save
-this as `pipeline.json`, and point `file_source` to an audio file in English
-(any format PyAV can read):
+this as `pipeline.json`, next to the audio file. To use your own, point
+`file_source` to an audio file in English (any format PyAV can read):
 
 ```json
 {
@@ -90,7 +100,7 @@ this as `pipeline.json`, and point `file_source` to an audio file in English
     "folder": "./run",
     "nodes": [
       { "name": "audio", "type": "AudioFile",
-        "configuration": { "file_source": "sample.wav", "block_size": 2 } },
+        "configuration": { "file_source": "Armstrong_Small_Step.ogg", "block_size": 2 } },
       { "name": "vad", "type": "VadSilero",
         "configuration": { "min_silence_duration_ms": 500 } },
       { "name": "whisper", "type": "TranscriberWhisper",
@@ -107,12 +117,13 @@ this as `pipeline.json`, and point `file_source` to an audio file in English
 }
 ```
 
-Check it, then run it: press enter to start, and again to stop once the
-file is done.
+Check it, then run it. `--auto` starts the pipeline without waiting for
+enter, and `--timeout` stops it after that many seconds: give it a little
+longer than your audio file.
 
 ```bash
 python -m juturna validate --config pipeline.json
-python -m juturna launch --config pipeline.json
+python -m juturna launch --config pipeline.json --auto --timeout 60
 ```
 
 The text comes out as lines like `[whisper] <the transcribed text>`.
@@ -128,7 +139,7 @@ Documentation: [https://meetecho.github.io/juturna/index.html](https://meetecho.
 
 Contribute: [https://github.com/meetecho/juturna/blob/main/CONTRIBUTING.md](https://github.com/meetecho/juturna/blob/main/CONTRIBUTING.md)
 
-Meetecho: [https://www.meetecho.com/en/](https://www.meetecho.com/en/?utm_source=github-readme&utm_medium=docs&utm_campaign=juturna3)
+Taking a pipeline to production? [Work with Meetecho](https://www.meetecho.com/en/?utm_source=github-readme&utm_medium=docs&utm_campaign=juturna3)
 
 ## Contributing
 

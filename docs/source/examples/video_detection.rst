@@ -20,7 +20,8 @@ when a class of object shows up:
    **Figure 1.** The pipeline of this example: four nodes, one after the other.
 
 - :ref:`VideoCapture <node-video-capture>` reads a video file, or a webcam,
-  and keeps at most 5 frames per second;
+  and keeps at most 5 frames per second. It does not read RTSP or other
+  network streams: for a network camera, see :ref:`VideoRtp <node-video-rtp>`;
 - :ref:`DetectorYolox <node-detector-yolox>` finds the objects in each frame
   with YOLOX nano, one of the 80 COCO classes (people, cars, bicycles, ...);
 - :ref:`DetectionEvents <node-detection-events>` turns them into one event
@@ -106,6 +107,22 @@ message envelope, which ``NotifierHTTP`` sends whole, with the pipeline id
 in ``meta``. The same frame also gives events for ``traffic light`` and
 ``person``, and each class comes back at most every 2 seconds.
 
+When the detector falls behind
+------------------------------
+
+If the detector takes longer per frame than the source sends them, the
+frames wait in its input queue, which holds 999 messages
+(``JUTURNA_MAX_QUEUE_SIZE``). Once it is full, the source's own queue fills
+next, and then the source waits for room. Every waiting frame stays in
+memory: 999 frames of 1280x720 RGB are about 2.7 GB per queue. Juturna does
+not drop frames to catch up: the events come later and later than the
+video. Lower ``fps`` to keep the detector in step
+(:doc:`/explain/nodes` tells how the queues work).
+
+When the webcam is unplugged or its stream ends, ``VideoCapture`` fails, the error is logged and
+counted in the node ``health``, and the node opens the device again after a
+pause that doubles at each failure, up to 5 seconds.
+
 What to change
 --------------
 
@@ -113,6 +130,13 @@ What to change
   ``"/dev/video0"`` (Linux only). A webcam has no end: run ``launch``
   without ``--auto --timeout 15``, and it waits for enter to start the
   pipeline and again to stop it.
+- **A network camera.** Replace ``VideoCapture`` with
+  :ref:`VideoRtp <node-video-rtp>`, which receives an RTP stream sent to
+  ``rec_host`` and ``rec_port``, in the ``codec`` given (``"vp8"`` by
+  default). It does not connect to the camera: something has to send the
+  stream to it, and it does not limit the frame rate. When the stream stops,
+  ``VideoRtp`` opens it again and waits for it to come back; on other errors
+  it logs ``source unavailable`` and tries again after 2 seconds.
 - **The classes.** Add ``"targets": ["person", "car"]`` to the detector to
   keep only some of the 80 COCO classes, and raise ``confidence`` (0.3 by
   default) to drop the weaker detections.
