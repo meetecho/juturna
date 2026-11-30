@@ -22,7 +22,10 @@ def pytest_addoption(parser):
         '--keep-data',
         action='store_true',
         default=False,
-        help='Do not delete the folder created for test pipelines'
+        help=(
+            'Do not delete the shared ./tests/running_pipelines; per-test '
+            'data stays in the pytest basetemp (--basetemp)'
+        )
     )
 
 
@@ -77,10 +80,11 @@ def service_client(service_app):
     )
 
 
-@pytest.fixture(scope='session')
-def test_config():
+@pytest.fixture
+def test_config(tmp_path):
+    # a folder per test, so tests that reuse a pipeline name never share files
     config = {
-        'test_pipeline_folder': test_pipeline_folder
+        'test_pipeline_folder': str(tmp_path)
     }
 
     yield config

@@ -5,7 +5,6 @@ back, and when something that is not a message enters a node.
 
 import logging
 import threading
-import time
 
 import pytest
 
@@ -57,12 +56,12 @@ def _config(name: str, folder: str) -> dict:
                 {
                     'name': 'source_1',
                     'type': 'contrib.jt_test.nodes.Sequencer',
-                    'configuration': {},
+                    'configuration': {'rate': 20},
                 },
                 {
                     'name': 'mid_1',
                     'type': 'contrib.jt_test.nodes.PassthroughIdentity',
-                    'configuration': {},
+                    'configuration': {'delay': 0.01},
                 },
                 {
                     'name': 'sink_1',
@@ -297,7 +296,14 @@ def test_kill_cuts_a_stop_that_waits_for_update(
 
     stop_thread = threading.Thread(target=pipeline.stop)
     stop_thread.start()
-    stop_thread.join(timeout=1)
+
+    # the nodes stop layer by layer: wait until the sink is being stopped,
+    # then give the stop more than the join timeout to (wrongly) return
+    assert wait_for_condition(
+        lambda: pipeline._nodes['sink_1']._stop_worker_event.is_set(),
+        timeout=5,
+    ), 'the stop did not reach sink_1'
+    stop_thread.join(timeout=0.5)
 
     try:
         assert stop_thread.is_alive(), 'stop() must wait for update()'
@@ -336,7 +342,14 @@ def test_kill_cuts_the_stop_of_a_destroy(
 
     destroy_thread = threading.Thread(target=pipeline.destroy)
     destroy_thread.start()
-    destroy_thread.join(timeout=1)
+
+    # the nodes stop layer by layer: wait until the sink is being stopped,
+    # then give the stop more than the join timeout to (wrongly) return
+    assert wait_for_condition(
+        lambda: pipeline._nodes['sink_1']._stop_worker_event.is_set(),
+        timeout=5,
+    ), 'the destroy did not reach sink_1'
+    destroy_thread.join(timeout=0.5)
 
     try:
         assert destroy_thread.is_alive(), 'destroy() must wait for update()'
@@ -388,11 +401,12 @@ def test_kill_does_not_cut_other_operations(
     pipeline.destroy()
 
 
-def test_node_stop_is_cut_by_a_kill_signal(monkeypatch):
+def test_node_stop_is_cut_by_a_kill_signal(monkeypatch, wait_for_condition):
     monkeypatch.setattr(jt.meta, 'JUTURNA_THREAD_JOIN_TIMEOUT', 0.2)
 
     node = _Blocker(node_name='cut_node', pipe_name='test_pipe')
     node.start()
+    worker = node._worker_thread
 
     for i in range(3):
         node.put(Message(creator='test_source', version=i))
@@ -415,8 +429,8 @@ def test_node_stop_is_cut_by_a_kill_signal(monkeypatch):
     finally:
         node.release.set()
 
-    time.sleep(0.3)
-
+    # once the left-behind thread exits, nothing else can be processed
+    assert wait_for_condition(lambda: not worker.is_alive(), timeout=5)
     assert node.calls == 1
 
 

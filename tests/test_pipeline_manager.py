@@ -1,5 +1,6 @@
 import pathlib
 import threading
+import types
 
 import pytest
 
@@ -10,6 +11,7 @@ import juturna as jt
 # httpwrapper extra
 pytest.importorskip('fastapi')
 
+from juturna.cli.commands import _pipeline_manager
 from juturna.cli.commands._pipeline_manager import PipelineManager
 from juturna.cli.commands.exceptions import PipelineOperationException
 from juturna.cli.commands.models.api import PipelineConfig
@@ -35,8 +37,10 @@ def _config(name: str, node_type: str = _NODE_TYPE, **pipeline) -> dict:
 
 
 @pytest.fixture
-def manager():
+def manager(tmp_path, monkeypatch):
     PipelineManager.set_base_folder(test_pipeline_folder)
+    # a base folder per test, so the folder checks see only their own files
+    monkeypatch.setattr(PipelineManager, '_base_folder', str(tmp_path))
     manager = PipelineManager()
 
     yield manager
@@ -112,7 +116,7 @@ def test_failed_deploy_leaves_nothing_behind(
     assert isinstance(failure.value.__cause__, RuntimeError)
 
     assert len(manager) == before, 'The failed deploy is still registered'
-    assert not list(pathlib.Path(test_pipeline_folder).glob('deploy_*')), (
+    assert not list(pathlib.Path(manager.base_folder).glob('deploy_*')), (
         'The failed deploy left its folder'
     )
 
@@ -144,9 +148,15 @@ def test_delete_keeps_a_pipeline_that_cannot_be_destroyed(
     assert pipe_id in manager._pipelines
 
 
-def test_concurrent_calls_on_the_registry(manager):
+def test_concurrent_calls_on_the_registry(manager, monkeypatch):
     errors = []
     stop = threading.Event()
+
+    # a full collection on every delete is most of the run time, and has
+    # nothing to do with the registry
+    monkeypatch.setattr(
+        _pipeline_manager, 'gc', types.SimpleNamespace(collect=lambda: 0)
+    )
 
     def _churn(idx):
         try:

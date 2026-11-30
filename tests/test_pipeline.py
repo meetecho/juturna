@@ -1,3 +1,4 @@
+import copy
 import pathlib
 import shutil
 import json
@@ -23,6 +24,15 @@ with open(pathlib.Path(test_pipelines, 'test_empty_pipeline.json'), 'r') as f:
 
 with open(pathlib.Path(test_pipelines, 'test_cyclic_pipeline.json'), 'r') as f:
     cyclic_config = json.load(f)
+
+
+@pytest.fixture
+def own_empty_config(tmp_path):
+    # the empty pipeline in a folder of its own, for the tests that write it
+    config = copy.deepcopy(empty_config)
+    config['pipeline']['folder'] = str(tmp_path)
+
+    return config
 
 
 def test_pipeline_base():
@@ -55,17 +65,17 @@ def test_pipeline_new_status():
     }
 
 
-def test_pipeline_base_warmup():
-    test_pipeline = jt.components.Pipeline(empty_config)
+def test_pipeline_base_warmup(own_empty_config):
+    test_pipeline = jt.components.Pipeline(own_empty_config)
 
     test_pipeline.warmup()
 
     assert test_pipeline.status['self'] == 'pipeline_ready'
 
-    with open('./tests/running_pipelines/basic_pipeline/config.json', 'r') as f:
+    with open(pathlib.Path(test_pipeline.pipe_path, 'config.json')) as f:
         saved = json.load(f)
 
-    assert saved == empty_config
+    assert saved == own_empty_config
 
 
 def test_pipeline_base_start_not_ready():
@@ -93,8 +103,8 @@ def test_cyclic_pipeline_is_rejected_at_warmup():
         test_pipeline.warmup()
 
 
-def test_pipeline_warmup_is_idempotent_loopback():
-    test_pipeline = jt.components.Pipeline(empty_config)
+def test_pipeline_warmup_is_idempotent_loopback(own_empty_config):
+    test_pipeline = jt.components.Pipeline(own_empty_config)
 
     test_pipeline.warmup()
     test_pipeline.warmup()
@@ -113,7 +123,7 @@ def _sequencer_crasher_config(name: str, folder: str) -> dict:
                 {
                     'name': 'source_1',
                     'type': 'contrib.jt_test.nodes.Sequencer',
-                    'configuration': {},
+                    'configuration': {'rate': 20},
                 },
                 {
                     'name': 'sink_1',
@@ -171,8 +181,10 @@ def test_pipeline_full_lifecycle_transitions(test_config, wait_for_condition):
         pipeline.warmup()
 
 
-def test_pipeline_status_reflects_completion_not_claim(monkeypatch):
-    test_pipeline = jt.components.Pipeline(empty_config)
+def test_pipeline_status_reflects_completion_not_claim(
+    monkeypatch, own_empty_config
+):
+    test_pipeline = jt.components.Pipeline(own_empty_config)
 
     started = threading.Event()
     release = threading.Event()
