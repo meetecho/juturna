@@ -163,8 +163,9 @@ def _call(service, pipe_id, sender, state, **kwargs):
     ],
     ids=['two_pipelines', 'two_warp_nodes_of_one_pipeline'],
 )
-def test_overlapping_clients_keep_their_own_state(service, first, other):
-    service.node.delay = 0.2
+def test_overlapping_clients_keep_their_own_state(
+    service, first, other, wait_for_condition
+):
     results = {}
 
     def send(name, client, count):
@@ -173,13 +174,18 @@ def test_overlapping_clients_keep_their_own_state(service, first, other):
     # a1 keeps the node busy and a2 waits in the queue; b arrives meanwhile,
     # which used to re-link the node to b's state before a2 ran
     requests = [('a1', first, 1), ('a2', first, 1), ('b', other, 7)]
-    threads = [threading.Thread(target=send, args=r) for r in requests]
+    a1, a2, b = [threading.Thread(target=send, args=r) for r in requests]
 
-    for thread in threads:
-        thread.start()
-        time.sleep(0.05)
+    service.node.gate.clear()
+    a1.start()
+    assert wait_for_condition(lambda: service.node.calls == 1, timeout=5)
+    a2.start()
+    assert wait_for_condition(lambda: service.node._queue.qsize() == 1, timeout=5)
+    b.start()
+    assert wait_for_condition(lambda: service.node._queue.qsize() == 2, timeout=5)
+    service.node.gate.set()
 
-    for thread in threads:
+    for thread in (a1, a2, b):
         thread.join()
 
     assert results['a1']['message'].payload['count'] == 2
