@@ -127,6 +127,35 @@ def _block_node(pipeline, node_name: str, monkeypatch):
     return release
 
 
+def _recording_start(node, started: list[str]):
+    start = node.start
+
+    def recording():
+        started.append(node.name)
+        start()
+
+    return recording
+
+
+def test_nodes_start_from_the_sinks_to_the_sources(test_config, monkeypatch):
+    pipeline = jt.components.Pipeline(
+        _config('start_order', test_config['test_pipeline_folder'])
+    )
+    pipeline.warmup()
+
+    started = list()
+
+    for node in pipeline._nodes.values():
+        monkeypatch.setattr(node, 'start', _recording_start(node, started))
+
+    try:
+        pipeline.start()
+    finally:
+        pipeline.destroy()
+
+    assert started == ['sink_1', 'mid_1', 'source_1']
+
+
 # -- a node whose cleanup raises ---------------------------------------------
 
 

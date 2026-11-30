@@ -577,3 +577,97 @@ def test_run_without_auth_ignores_the_token_from_the_environment(
     assert app.state.token is None
     assert f'{TOKEN_ENV_VAR} is set but ignored' in caplog.text
     assert anonymous_client.get('/pipelines').status_code == 200
+
+
+def test_run_with_auth_refuses_requests_without_a_token(
+    service_app, anonymous_client, monkeypatch, tmp_path
+):
+    from juturna.cli.commands._juturna_service import TOKEN_ENV_VAR
+
+    monkeypatch.delenv(TOKEN_ENV_VAR, raising=False)
+    service_app.state.auth = False
+
+    _run(monkeypatch, tmp_path, auth=True)
+
+    response = anonymous_client.get('/pipelines')
+
+    assert response.status_code == 401
+    assert response.headers['www-authenticate'] == 'Bearer'
+
+
+@pytest.mark.parametrize(
+    ('authorization', 'token'),
+    [
+        (None, None),
+        ('', None),
+        ('Bearer abc', 'abc'),
+        ('bearer abc', 'abc'),
+        ('BEARER  abc ', 'abc'),
+        ('Basic abc', None),
+        ('abc', None),
+        ('Bearer', None),
+        ('Bearer    ', None),
+    ],
+)
+def test_bearer_token_is_read_only_from_a_bearer_header(authorization, token):
+    pytest.importorskip('fastapi')
+
+    from juturna.cli.commands._juturna_service import _bearer_token
+
+    assert _bearer_token(authorization) == token
+
+
+_OK = None
+_UNAUTHORIZED = (401, 'missing or invalid service token')
+_NOT_CONFIGURED = (503, 'service token not configured')
+
+
+@pytest.mark.parametrize(
+    ('state', 'env_token', 'token', 'problem'),
+    [
+        # no auth attribute: authentication is on
+        ({'token': 't'}, None, None, _UNAUTHORIZED),
+        ({'token': 't'}, None, 'x', _UNAUTHORIZED),
+        ({'token': 't'}, None, 't', _OK),
+        ({'auth': True, 'token': 't'}, None, 't', _OK),
+        ({'auth': True, 'token': 't'}, None, 'tt', _UNAUTHORIZED),
+        ({'auth': True, 'token': 't'}, 'e', 'e', _UNAUTHORIZED),
+        ({'auth': True, 'token': None}, 'e', 'e', _OK),
+        ({'auth': True, 'token': None}, 'e', 'x', _UNAUTHORIZED),
+        ({'auth': True, 'token': None}, None, 'x', _NOT_CONFIGURED),
+        ({'auth': True}, None, None, _NOT_CONFIGURED),
+        ({'auth': False, 'token': 't'}, None, None, _OK),
+        ({'auth': False}, None, 'x', _OK),
+    ],
+)
+def test_token_problem(monkeypatch, state, env_token, token, problem):
+    pytest.importorskip('fastapi')
+
+    import types
+
+    from juturna.cli.commands._juturna_service import TOKEN_ENV_VAR
+    from juturna.cli.commands._juturna_service import _token_problem
+
+    if env_token is None:
+        monkeypatch.delenv(TOKEN_ENV_VAR, raising=False)
+    else:
+        monkeypatch.setenv(TOKEN_ENV_VAR, env_token)
+
+    assert _token_problem(types.SimpleNamespace(**state), token) == problem
+
+
+def test_require_token_refuses_a_request_without_a_token():
+    # _Guard runs the same check first, so no HTTP request reaches this one
+    import types
+
+    from fastapi import HTTPException
+
+    from juturna.cli.commands._juturna_service import require_token
+
+    state = types.SimpleNamespace(auth=True, token='t')
+    request = types.SimpleNamespace(app=types.SimpleNamespace(state=state))
+
+    with pytest.raises(HTTPException) as error:
+        require_token(request, None)
+
+    assert error.value.status_code == 401
