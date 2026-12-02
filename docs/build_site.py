@@ -36,7 +36,7 @@ def _run(*cmd, **kwargs):
 
 
 def _git(repo: Path, *args) -> str:
-    out = _run('git', '-C', str(repo), *args, capture_output=True, text=True)
+    out = _run('git', '-C', str(repo), *args, stdout=subprocess.PIPE, text=True)
     return out.stdout.strip()
 
 
@@ -178,6 +178,8 @@ def _inject(out: Path, path: str, base_url: str, archived: str | None):
         target = rel if (out / rel).is_file() else 'index.html'
 
         text = _CANONICAL.sub('', page.read_text())
+        # the demos are served only at the root
+        text = text.replace(f'"{prefix}demos/', f'"{site}demos/')
         head = f'<link rel="canonical" href="{base_url}{target}" />\n'
         menu = f'src="{site}_static/js/jt_versions.js"'
         if _MENU_SRC.search(text):
@@ -203,6 +205,10 @@ def _inject(out: Path, path: str, base_url: str, archived: str | None):
 def main():
     """Build the site into the folder given on the command line."""
     out = Path(sys.argv[1]).resolve()
+    # OUT_DIR is deleted: never a folder that is not a previous site
+    site = out / 'versions.json'
+    if out.is_dir() and any(out.iterdir()) and not site.is_file():
+        raise SystemExit(f'{out} is not empty and holds no site')
     manifest = tomllib.loads((REPO / 'docs' / 'versions.toml').read_text())
     pyproject = tomllib.loads((REPO / 'pyproject.toml').read_text())
     current = '.'.join(pyproject['project']['version'].split('.')[:2])
