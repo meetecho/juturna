@@ -1,7 +1,7 @@
 Run pipelines behind an HTTP service
 ====================================
 
-``juturna serve`` starts a service that creates and manages pipelines for its
+``python -m juturna serve`` starts a service that creates and manages pipelines for its
 clients, over HTTP. Use it when pipelines are launched by another program (a
 web interface, a scheduler) rather than by hand.
 
@@ -35,7 +35,7 @@ environment as the service.
 Create and start a pipeline
 ---------------------------
 
-Send a pipeline configuration (the same JSON file used by ``juturna launch``)
+Send a pipeline configuration (the same JSON file used by ``python -m juturna launch``)
 to ``/pipelines/deploy``. The service creates the pipeline, warms it up and
 starts it:
 
@@ -83,15 +83,8 @@ Let configurations read environment variables
 ---------------------------------------------
 
 Clients cannot read the environment of the service through ``$JT_ENV_``
-values. Give them the variables they need in a file, which you can change
-without restarting the service:
-
-.. code-block:: console
-
-    (.venv) $ python -m juturna serve -p 8000 -f ./pipelines --env-file pipelines.env
-
-``--allow-env`` allows variables of the service environment instead, by name
-or by pattern. See :doc:`environment`.
+values: give them the variables they need with ``--env-file`` or
+``--allow-env``, as :doc:`environment` shows.
 
 Get the logs you need
 ---------------------

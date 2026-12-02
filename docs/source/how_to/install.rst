@@ -33,18 +33,33 @@ installs Juturna as a dependency:
 
     (.venv) $ pip install juturna-nodes
 
-Nodes with heavy dependencies sit behind optional groups (``av``,
-``audio-ml``, ``vision``, ``warp``): see the README of the package for the
-list.
+Each node with heavy dependencies has an optional group of
+``juturna-nodes`` named after it:
+
+- ``audio-file``, ``audio-rtp``, ``video-rtp``, ``video-capture``: PyAV
+- ``mic-source``, ``speaker-sink``: sounddevice; on Linux it also needs
+  PortAudio from the system (``libportaudio2``)
+- ``transcriber-sherpa``, ``synthesizer-sherpa``: sherpa-onnx
+- ``transcriber-whisper``: faster-whisper
+- ``vad-silero``: silero-vad, which brings PyTorch
+- ``detector-yolo``: ultralytics, which brings PyTorch
+- ``detector-yolox``: ONNX Runtime
+- ``warp``: the ``warp`` group of Juturna, for the ``Warp`` node
+
+``audio`` and ``video`` install every audio or video node, ``all`` everything:
+
+.. code-block:: console
+
+    (.venv) $ pip install "juturna-nodes[video-capture,detector-yolox]"
 
 Optional groups
 ---------------
 
 Some features of Juturna need extra packages, collected in optional groups:
 
-- ``httpwrapper``: the pipeline service (``juturna serve``)
-- ``pipebuilder``: the interactive pipeline builder (``juturna create``)
-- ``warp``: the remote node service (``juturna remotize``)
+- ``httpwrapper``: the pipeline service (``python -m juturna serve``)
+- ``pipebuilder``: the interactive pipeline builder (``python -m juturna create``)
+- ``warp``: the remote node service (``python -m juturna remotize``)
 
 .. code-block:: console
 
@@ -54,42 +69,8 @@ Some features of Juturna need extra packages, collected in optional groups:
     # several groups
     (.venv) $ pip install -U 'juturna[httpwrapper,warp]'
 
-Other groups hold the development dependencies:
-
-- ``doc``: Sphinx and what is needed to build this documentation
-- ``dev``: pre-commit hooks and security checks
-- ``lint``: ``ruff``
-- ``test``: ``pytest`` and the testing packages
-
-Three groups collect the others:
-
-- ``full`` installs ``httpwrapper``, ``pipebuilder`` and ``warp``
-- ``dev_full`` installs ``doc``, ``dev``, ``lint`` and ``test``
-- ``all`` installs ``full`` and ``dev_full``
-
-Build the documentation
------------------------
-
-Install Juturna with the ``doc`` group, then from the repository folder:
-
-.. code-block:: console
-
-    (.venv) $ cd docs && sphinx-build -b html ./source ./build/html
-
-While writing, ``sphinx-autobuild`` (in the same group) rebuilds the pages
-whenever a file in ``source`` changes:
-
-.. code-block:: console
-
-    (.venv) $ cd docs
-    (.venv) $ sphinx-autobuild ./source ./build/html
-
-Run the tests
--------------
-
-Install Juturna with the ``test`` and ``full`` groups, then from the
-repository folder:
-
-.. code-block:: console
-
-    (.venv) $ pytest
+Other groups hold the development dependencies (``doc``, ``dev``, ``lint``,
+``test``), and three collect the others: ``full`` installs ``httpwrapper``,
+``pipebuilder`` and ``warp``, ``dev_full`` the development groups, ``all``
+both. To build this documentation or run the tests, see the
+`contributing guide <https://github.com/meetecho/juturna/blob/main/CONTRIBUTING.md>`_.

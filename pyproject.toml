@@ -1,7 +1,7 @@
 [project]
 name = "juturna"
 version = "3.0.0"
-description = "Juturna core library"
+description = "Python framework for real-time AI pipelines on audio, video and data"
 authors = [
     { name = "Antonio Bevilacqua", email = "b3by.in.th3.sky@gmail.com" },
     { name = "Paolo Saviano", email = "psaviano@meetecho.com" }
@@ -17,6 +17,10 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Free Threading",
 ]
 dependencies = [
     "numpy>=2.2.3,<3.0.0"
@@ -58,7 +62,9 @@ doc = [
     "sphinxcontrib-napoleon==0.7",
     "furo==2025.12.19",
     "sphinx-design==0.7.0",
-    "sphinx_new_tab_link==0.8.2"
+    "myst-parser==5.2.0",
+    "sphinx_new_tab_link==0.8.2",
+    "sphinxext-opengraph==0.13.0"
 ]
 dev = [
     "pre-commit==4.6.2",
