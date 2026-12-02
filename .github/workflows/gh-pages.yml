@@ -7,8 +7,8 @@ on:
 
 env:
   # pages and demos built from these commits
-  JUTURNA_NODES_REF: d0a193dedf79d0c0f6fb14f1de85f0e448196bc0
-  JUTURNA_BROWSER_REF: 37d5e63e934354954ff4b002f8cf9c505fc37014
+  JUTURNA_NODES_REF: ed3afce2475ce587d40223f2f0418c793fe1cee8
+  JUTURNA_BROWSER_REF: b99256f4dd47fe2af41e69534c9462edf42189e9
   JUTURNA_NODES_DIR: ${{ github.workspace }}/juturna_nodes
   JUTURNA_BROWSER_DIR: ${{ github.workspace }}/juturna-browser
 
