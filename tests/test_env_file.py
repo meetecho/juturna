@@ -49,6 +49,25 @@ def test_env_file_quotes(tmp_path):
     }
 
 
+@pytest.mark.parametrize(
+    ('line', 'variables'),
+    [
+        ('export X=1', {'X': '1'}),
+        ('export   X=1', {'X': '1'}),
+        ('export\tX=1', {'X': '1'}),
+        # export only as a word of its own
+        ('exportX=1', {'exportX': '1'}),
+        ('export=1', {'export': '1'}),
+        # after the closing double quote: spaces or a comment
+        ('X="1"   ', {'X': '1'}),
+        ('X="1" # comment', {'X': '1'}),
+        ('X="1"#comment', {'X': '1'}),
+    ],
+)
+def test_env_file_line(tmp_path, line, variables):
+    assert _read(tmp_path, f'{line}\n') == variables
+
+
 def test_env_file_last_value_wins(tmp_path):
     assert _read(tmp_path, 'A=1\nA=2\n') == {'A': '2'}
 
@@ -64,6 +83,8 @@ def test_env_file_last_value_wins(tmp_path):
         'OPEN="s3cret',
         "TRAILING='s3cret' more",
         'TRAILING="s3cret" more',
+        'TRAILING="s3cret"more',
+        'TRAILING="s3cret""more"',
     ],
 )
 def test_env_file_error_names_the_line_not_its_content(tmp_path, line):

@@ -62,12 +62,13 @@ def test_pipeline_draining_on_stop(test_config, wait_for_condition):
                 {
                     "name": "0_stream",
                     "type": "contrib.jt_test.nodes.DataStreamer",
-                    "configuration": { "rate": 2 }
+                    "configuration": { "rate": 50 }
                 },
                 {
+                    # slower than the source, so messages are queued at stop
                     "name": "1_pass",
                     "type": "contrib.jt_test.nodes.PassthroughIdentity",
-                    "configuration": { "delay": 2 }
+                    "configuration": { "delay": 0.05 }
                 },
                 {
                     'name': '2_sink',
@@ -86,16 +87,23 @@ def test_pipeline_draining_on_stop(test_config, wait_for_condition):
     pipeline.warmup()
     pipeline.start()
 
-    wait_for_condition(lambda: pipeline._node_state_store['0_stream'].get('transmitted', 0) > 10, timeout=5)
-    sent_count = pipeline._node_state_store['0_stream']['transmitted']
+    assert wait_for_condition(
+        lambda: pipeline._node_state_store['0_stream'].get('transmitted', 0) > 10,
+        timeout=5,
+    ), 'the source did not send 10 messages within 5 seconds'
+
+    received_at_stop = len(pipeline._nodes['2_sink'].messages)
     pipeline.stop()
 
-    received_messages = pipeline._nodes['2_sink'].messages
-    received_count = len(received_messages)
+    # counted after stop(): the source sends until it is stopped
+    sent_count = pipeline._node_state_store['0_stream']['transmitted']
+    received_count = len(pipeline._nodes['2_sink'].messages)
 
     assert received_count == sent_count, (
         f"Draining failed: sent {sent_count}, but only received {received_count}. "
     )
+    # otherwise nothing was queued at stop, and the test proves nothing
+    assert received_count > received_at_stop
 
 def test_pipeline_immediate_stop(test_config, wait_for_condition):
     p = test_config['test_pipeline_folder']

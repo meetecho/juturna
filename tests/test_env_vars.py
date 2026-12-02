@@ -336,3 +336,28 @@ def test_a_value_of_the_wrong_type_is_not_quoted_in_the_error(
     assert error.value.__suppress_context__
     assert 's3cret' not in caplog.text
     assert 'TEST_DELAY' in caplog.text
+
+
+@pytest.mark.parametrize(
+    ('text', 'value'),
+    [
+        ('true', True),
+        ('True', True),
+        ('TRUE', True),
+        ('1', True),
+        ('yes', True),
+        ('false', False),
+        ('False', False),
+        ('0', False),
+        ('no', False),
+        ('', False),
+        # anything else is false, without an error
+        ('maybe', False),
+    ],
+)
+def test_boolean_env_values(monkeypatch, text, value):
+    from juturna.utils.jt_utils import get_env_var
+
+    monkeypatch.setenv('FLAG', text)
+
+    assert get_env_var('FLAG', True) is value

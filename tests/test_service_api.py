@@ -84,33 +84,52 @@ def test_the_documentation_pages_open_with_the_token(service_client):
         assert service_client.get(path).status_code == 200, path
 
 
-def test_a_body_over_the_limit_is_refused(service_app, service_client):
+@pytest.fixture
+def body_limit(service_app):
     service_app.state.max_body_bytes = 2000
 
-    try:
-        fits = service_client.post(
-            '/pipelines/validate', json=_config('small')
-        )
-        declared = service_client.post(
-            '/pipelines/validate',
-            content=b' ' * 2001,
-            headers={'Content-Type': 'application/json'},
-        )
+    yield 2000
 
+    service_app.state.max_body_bytes = None
+
+
+@pytest.mark.parametrize('streamed', [False, True], ids=['declared', 'chunked'])
+@pytest.mark.parametrize(
+    ('extra', 'status'), [(0, 200), (1, 413)], ids=['limit', 'limit+1']
+)
+def test_the_body_limit_is_exact(
+    service_client, body_limit, extra, status, streamed
+):
+    size = body_limit + extra
+    body = json.dumps(_config('small')).encode()
+    # trailing spaces keep the document valid
+    body += b' ' * (size - len(body))
+
+    response = service_client.post(
+        '/pipelines/validate',
         # sent in chunks, so without a declared length
-        chunked = service_client.post(
-            '/pipelines/validate',
-            content=(b' ' * 500 for _ in range(10)),
-            headers={'Content-Type': 'application/json'},
-        )
-    finally:
-        service_app.state.max_body_bytes = None
+        content=(body[i : i + 500] for i in range(0, size, 500))
+        if streamed
+        else body,
+        headers={'Content-Type': 'application/json'},
+    )
 
-    assert fits.status_code == 200
-    assert declared.status_code == 413
-    assert 'transfer-encoding' in chunked.request.headers
-    assert chunked.status_code == 413
-    assert 'larger than 2000 bytes' in chunked.json()['detail']
+    assert ('transfer-encoding' in response.request.headers) is streamed
+    assert response.status_code == status, response.text
+
+    if status == 413:
+        assert f'larger than {body_limit} bytes' in response.json()['detail']
+
+
+def test_a_declared_length_over_the_limit_is_refused_before_the_route(
+    service_client, body_limit
+):
+    # the route reads no body, so only the declared length can refuse it
+    response = service_client.request(
+        'GET', '/pipelines', content=b' ' * (body_limit + 1)
+    )
+
+    assert response.status_code == 413
 
 
 def test_the_default_body_limit(service_client):
