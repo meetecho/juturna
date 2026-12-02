@@ -1,0 +1,22 @@
+# Versions of the documentation site, read by docs/build_site.py.
+#
+# The site root is the current version, built from this checkout; its label
+# comes from the version in pyproject.toml. Each [[archive]] is built from
+# `ref` and served under /v/<version>/.
+#
+# `nodes` and `browser` list the compatible juturna-nodes and juturna-browser
+# commits, the first one is the default. Each extra entry is one more full
+# build of that juturna version, and the site shows a menu to switch.
+
+[current]
+nodes = [
+    { label = "0.2", ref = "ed3afce2475ce587d40223f2f0418c793fe1cee8" },
+]
+browser = [
+    { label = "main", ref = "b99256f4dd47fe2af41e69534c9462edf42189e9" },
+]
+
+# 2.1 kept its nodes in this repository: no nodes or browser pages
+[[archive]]
+version = "2.1"
+ref = "juturna-v2.1.1"

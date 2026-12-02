@@ -7,3 +7,9 @@
     {{ super() }}
   {% endif %}
 {%- endblock -%}
+
+{#- the version menu: docs/build_site.py lists the versions in versions.json -#}
+{%- block extrahead -%}
+  {{ super() }}
+  <script defer src="{{ pathto('_static/js/jt_versions.js', 1) }}" data-root="{{ content_root or './' }}"></script>
+{%- endblock -%}

@@ -150,6 +150,17 @@ sphinx-build -b html docs/source docs/build/html
 While writing, `sphinx-autobuild docs/source docs/build/html` (in the same
 group) rebuilds the pages whenever a file changes.
 
+The published site also holds the older versions listed in
+`docs/versions.toml`, under `/v/<x.y>/`, and the demos. CI builds it with
+one script, which you can run the same way. It takes the pages of every
+listed ref from the two checkouts, but builds the demos from the checkouts
+as they are: keep them at the refs of the `[current]` entry. Each older
+version gets its own virtualenv under `docs/_build/site/`.
+
+```bash
+python docs/build_site.py docs/build/site
+```
+
 ## Automated Checks
 
 ### 1. Standard Pre-commit Hooks
