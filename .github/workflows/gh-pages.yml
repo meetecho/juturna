@@ -21,6 +21,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Setup Python and Sphinx
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       # pages and demos of the current version: the default refs listed in
       # docs/versions.toml, which docs/build_site.py checks
       - name: Read the refs of the current version
@@ -45,12 +51,6 @@ jobs:
           repository: meetecho/juturna-browser
           ref: ${{ env.JUTURNA_BROWSER_REF }}
           path: juturna-browser
-
-      # Setup Python and Sphinx
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
 
       - name: Install dependencies
         run: |

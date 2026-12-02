@@ -155,7 +155,7 @@ The published site also holds the older versions listed in
 one script, which you can run the same way. It takes the pages of every
 listed ref from the two checkouts, but builds the demos from the checkouts
 as they are: keep them at the refs of the `[current]` entry. Each older
-version gets its own virtualenv under `docs/_build/site/`.
+version gets its own virtualenv under `docs/build/_work/`.
 
 ```bash
 python docs/build_site.py docs/build/site

@@ -21,7 +21,8 @@ from pathlib import Path
 
 
 REPO = Path.cwd()
-WORK = REPO / 'docs' / '_build' / 'site'
+# under build/: ignored by git, and pytest does not collect the old tests
+WORK = REPO / 'docs' / 'build' / '_work'
 
 # root-only files, not to be served by an archived or extra build
 _ROOT_ONLY = ('sitemap.xml', 'robots.txt', 'llms.txt')
@@ -74,13 +75,14 @@ def _sub_trees(entries: list, variable: str, name: str) -> list:
     return [(e['label'], _tree(repo, e['ref'], name)) for e in entries]
 
 
-def _venv(version: str, tree: Path) -> str:
+def _venv(tree: Path) -> str:
     # an archived version gets the Sphinx and theme its own pins ask for
-    venv = WORK / f'venv-{version}'
+    venv = WORK / f'venv-{tree.name}'
     python = venv / 'bin' / 'python'
     if not python.exists():
         _run(sys.executable, '-m', 'venv', str(venv))
-        _run(str(python), '-m', 'pip', 'install', '-q', f'{tree}[doc]')
+    # quick when already installed, and repairs an interrupted install
+    _run(str(python), '-m', 'pip', 'install', '-q', f'{tree}[doc]')
 
     return str(python)
 
@@ -163,7 +165,9 @@ def _builds(label: str, path: str, spec: dict, tree: Path, python: str):
     return entry, built
 
 
-def _inject(out: Path, path: str, base_url: str, archived: str | None):
+def _inject(
+    out: Path, path: str, base_url: str, archived: str | None, nested: list
+):
     """Point an archived or extra build to the root: menu, canonical, notice."""
     build = out / path
     for name in _ROOT_ONLY:
@@ -172,6 +176,9 @@ def _inject(out: Path, path: str, base_url: str, archived: str | None):
     up = '../' * path.count('/')
     for page in build.rglob('*.html'):
         rel = page.relative_to(build).as_posix()
+        # pages of an extra build nested in this one are injected by it
+        if any(rel.startswith(n) for n in nested):
+            continue
         prefix = '../' * rel.count('/')
         site = prefix + up
         # the same page in the current version, else its home
@@ -223,9 +230,7 @@ def main():
     for spec in manifest.get('archive', []):
         tree = _tree(REPO, spec['ref'], f'juturna-{spec["version"]}')
         path = f'v/{spec["version"]}/'
-        entry, more = _builds(
-            spec['version'], path, spec, tree, _venv(spec['version'], tree)
-        )
+        entry, more = _builds(spec['version'], path, spec, tree, _venv(tree))
         versions.append(entry)
         built += more
         archived.update(dict.fromkeys((p for p, _ in more), spec['version']))
@@ -244,9 +249,15 @@ def main():
     (out / '.nojekyll').touch()
     (out / 'versions.json').write_text(json.dumps({'versions': versions}))
 
-    for path, _ in built:
+    paths = [p for p, _ in built]
+    for path in paths:
         if path:
-            _inject(out, path, base_url, archived.get(path))
+            nested = [
+                p[len(path) :]
+                for p in paths
+                if p != path and p.startswith(path)
+            ]
+            _inject(out, path, base_url, archived.get(path), nested)
 
 
 if __name__ == '__main__':
