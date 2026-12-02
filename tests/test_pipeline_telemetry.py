@@ -12,6 +12,12 @@ with open(pathlib.Path('./tests/test_pipelines/test_empty_pipeline.json')) as f:
     _EMPTY = json.load(f)
 
 
+@pytest.fixture(autouse=True)
+def own_folder(tmp_path, monkeypatch):
+    # every test warms the empty pipeline up in a folder of its own
+    monkeypatch.setitem(_EMPTY['pipeline'], 'folder', str(tmp_path / 'pipe'))
+
+
 def _pipeline(telemetry=None, transport=None):
     config = copy.deepcopy(_EMPTY)
 
@@ -128,7 +134,7 @@ def test_running_pipeline_records_telemetry(test_config, wait_for_condition):
                 {
                     'name': 'source_1',
                     'type': 'contrib.jt_test.nodes.Sequencer',
-                    'configuration': {},
+                    'configuration': {'rate': 20},
                 },
                 {
                     'name': 'sink_1',
@@ -144,17 +150,22 @@ def test_running_pipeline_records_telemetry(test_config, wait_for_condition):
     pipeline.warmup()
     pipeline.start()
 
-    assert wait_for_condition(
-        lambda: len(pipeline._nodes['sink_1'].messages) == 4, timeout=15
-    ), 'The sink did not receive the 4 messages'
+    sink = pipeline._nodes['sink_1']
+
+    assert wait_for_condition(lambda: len(sink.messages) >= 4, timeout=5), (
+        'The sink did not receive 4 messages'
+    )
 
     pipeline.stop()
 
+    # counted after stop(): the source sends until it is stopped
+    sent = pipeline._nodes['source_1']._transmitted
     records = pipeline._telemetry_manager.records()
     events = [(r[2], r[1]) for r in records]
 
-    assert events.count(('source_1', 'tx')) == 4, f'Unexpected {events}'
-    assert events.count(('sink_1', 'rx')) == 4, f'Unexpected {events}'
+    assert len(sink.messages) == sent, f'Sent {sent}, got {len(sink.messages)}'
+    assert events.count(('source_1', 'tx')) == sent, f'Unexpected {events}'
+    assert events.count(('sink_1', 'rx')) == sent, f'Unexpected {events}'
     assert {r[-1] for r in records} == {'main'}, f'Unexpected {records}'
 
 

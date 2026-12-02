@@ -18,7 +18,7 @@ def test_data_source_id_properly_set(test_config, wait_for_condition):
                 {
                     'name': 'source_1',
                     'type': 'contrib.jt_test.nodes.Sequencer',
-                    'configuration': {}
+                    'configuration': {'rate': 20}
                 },
                 {
                     'name': 'sink_1',
@@ -39,8 +39,10 @@ def test_data_source_id_properly_set(test_config, wait_for_condition):
     pipeline.stop()
 
     out_messages = pipeline._nodes['sink_1'].messages
+    # counted after stop(): the source sends until it is stopped
+    sent = pipeline._nodes['source_1']._transmitted
 
-    assert len(out_messages) == 4, f"Expected 4 messages, got {len(out_messages)}"
+    assert len(out_messages) == sent, f"Sent {sent} messages, received {len(out_messages)}"
 
     assert out_messages[0]._data_source_id == 0, f"Expected data source ID 0, got {out_messages[0]._data_source_id}"
 
@@ -118,12 +120,13 @@ def test_pipeline_immediate_stop(test_config, wait_for_condition):
                 {
                     "name": "0_stream",
                     "type": "contrib.jt_test.nodes.DataStreamer",
-                    "configuration": { "rate": 2 }
+                    "configuration": { "rate": 100 }
                 },
                 {
+                    # far slower than the source, so a backlog builds up
                     "name": "1_pass",
                     "type": "contrib.jt_test.nodes.PassthroughIdentity",
-                    "configuration": { "delay": 2 }
+                    "configuration": { "delay": 0.2 }
                 },
                 {
                     'name': '2_sink',
@@ -142,7 +145,10 @@ def test_pipeline_immediate_stop(test_config, wait_for_condition):
     pipeline.warmup()
     pipeline.start()
 
-    wait_for_condition(lambda: pipeline._node_state_store['0_stream'].get('transmitted', 0) > 10, timeout=5)
+    assert wait_for_condition(
+        lambda: pipeline._node_state_store['0_stream'].get('transmitted', 0) > 10,
+        timeout=5,
+    ), 'the source did not send 10 messages within 5 seconds'
     sent_count = pipeline._node_state_store['0_stream']['transmitted']
 
     received_messages = pipeline._nodes['2_sink'].messages
@@ -166,7 +172,7 @@ def test_pipeline_kill_discards_pending_messages(test_config, wait_for_condition
     of the backlog reaches the sink.
     """
     p = test_config['test_pipeline_folder']
-    delay = 1
+    delay = 0.2
 
     pipeline_config = {
         "version": "0.1.0",
@@ -178,7 +184,7 @@ def test_pipeline_kill_discards_pending_messages(test_config, wait_for_condition
                 {
                     "name": "0_stream",
                     "type": "contrib.jt_test.nodes.DataStreamer",
-                    "configuration": { "rate": 10 }
+                    "configuration": { "rate": 50 }
                 },
                 {
                     "name": "1_pass",
@@ -202,12 +208,14 @@ def test_pipeline_kill_discards_pending_messages(test_config, wait_for_condition
     pipeline.warmup()
     pipeline.start()
 
-    # the source produces 10 msg/s, the proc node consumes 1 msg/s: wait until
+    # the source produces 50 msg/s, the proc node consumes 5 msg/s: wait until
     # a backlog has accumulated in the proc node
     assert wait_for_condition(
-        lambda: pipeline._node_state_store['0_stream'].get('transmitted', 0) >= 15,
+        lambda: pipeline._node_state_store['0_stream'].get('transmitted', 0)
+        - len(pipeline._nodes['2_sink'].messages)
+        >= 15,
         timeout=5,
-    ), "source did not produce enough messages"
+    ), "no backlog of 15 messages formed"
 
     sink = pipeline._nodes['2_sink']
     received_before_kill = len(sink.messages)
@@ -253,7 +261,6 @@ def test_node_survives_exception_in_update(wait_for_condition):
 
     for _ in range(5):
         node.put(jt.components.Message())
-        time.sleep(0.1)
 
     assert wait_for_condition(lambda: node.calls == 5, timeout=5), 'node died'
     assert node._worker_thread.is_alive()
@@ -319,11 +326,12 @@ def test_failing_source_backs_off(mode):
     node.set_source(faulty_source, by=0, mode=mode)
     node.start()
 
-    time.sleep(1.0)
+    time.sleep(0.5)
     node.stop()
 
-    # backoff waits 0.1, 0.2, 0.4, 0.8 s: at most 4 or 5 calls in 1 s
-    assert 2 <= node.health['source_failures'] <= 6
+    # backoff waits 0.1, 0.2, 0.4 s: calls at about 0, 0.1 and 0.3 s, the
+    # next one at 0.7 s. A tight loop would make millions
+    assert 2 <= node.health['source_failures'] <= 4
 
 
 def test_source_backoff_doubles_up_to_cap(monkeypatch):
@@ -343,7 +351,7 @@ def test_source_backoff_doubles_up_to_cap(monkeypatch):
     assert node._source_backoff(3) == 2.0
 
 
-def test_stop_interrupts_source_backoff():
+def test_stop_interrupts_source_backoff(wait_for_condition):
     node = jt.components.Node(node_name='slow_backoff', pipe_name='p')
 
     def faulty_source():
@@ -352,7 +360,7 @@ def test_stop_interrupts_source_backoff():
     node.set_source(faulty_source, by=10)
     node.start()
 
-    time.sleep(0.2)
+    assert wait_for_condition(lambda: node._source_failures == 1, timeout=5)
 
     start = time.monotonic()
     node.stop()
@@ -472,17 +480,18 @@ def test_update_observer_sees_every_update_but_skipped_ones(
     node.start()
 
     try:
-        for n in (1, 9, -1):
+        # 2 is a sentinel: queues are FIFO, so once it is seen the skipped
+        # 9 would have been seen too
+        for n in (1, 9, -1, 2):
             node.put(
                 jt.components.Message(
                     creator='src', payload=jt.payloads.ObjectPayload(n=n)
                 )
             )
 
-        assert wait_for_condition(lambda: len(seen) == 2)
-        time.sleep(0.1)
+        assert wait_for_condition(lambda: len(seen) >= 3)
 
-        assert [n for n, _ in seen] == [1, -1], f'Unexpected updates {seen}'
+        assert [n for n, _ in seen] == [1, -1, 2], f'Unexpected updates {seen}'
         assert seen[0][1] is None
         assert isinstance(seen[1][1], ValueError)
     finally:

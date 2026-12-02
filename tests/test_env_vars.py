@@ -47,7 +47,7 @@ def test_pipeline_with_env_var_in_configuration(test_config):
     assert pipeline.status['self'] == 'pipeline_ready'
     assert 'test_node' in pipeline.status['nodes']
 
-    saved_config_path = pathlib.Path(test_pipeline_folder, 'env_test_pipeline', 'config.json')
+    saved_config_path = pathlib.Path(test_config['test_pipeline_folder'], 'env_test_pipeline', 'config.json')
     assert saved_config_path.exists()
 
     with open(saved_config_path, 'r') as f:

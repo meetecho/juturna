@@ -163,8 +163,9 @@ def _call(service, pipe_id, sender, state, **kwargs):
     ],
     ids=['two_pipelines', 'two_warp_nodes_of_one_pipeline'],
 )
-def test_overlapping_clients_keep_their_own_state(service, first, other):
-    service.node.delay = 0.2
+def test_overlapping_clients_keep_their_own_state(
+    service, first, other, wait_for_condition
+):
     results = {}
 
     def send(name, client, count):
@@ -173,13 +174,18 @@ def test_overlapping_clients_keep_their_own_state(service, first, other):
     # a1 keeps the node busy and a2 waits in the queue; b arrives meanwhile,
     # which used to re-link the node to b's state before a2 ran
     requests = [('a1', first, 1), ('a2', first, 1), ('b', other, 7)]
-    threads = [threading.Thread(target=send, args=r) for r in requests]
+    a1, a2, b = [threading.Thread(target=send, args=r) for r in requests]
 
-    for thread in threads:
-        thread.start()
-        time.sleep(0.05)
+    service.node.gate.clear()
+    a1.start()
+    assert wait_for_condition(lambda: service.node.calls == 1, timeout=5)
+    a2.start()
+    assert wait_for_condition(lambda: service.node._queue.qsize() == 1, timeout=5)
+    b.start()
+    assert wait_for_condition(lambda: service.node._queue.qsize() == 2, timeout=5)
+    service.node.gate.set()
 
-    for thread in threads:
+    for thread in (a1, a2, b):
         thread.join()
 
     assert results['a1']['message'].payload['count'] == 2
@@ -206,7 +212,9 @@ def test_the_node_is_never_relinked(service):
     assert service.node._state is None
 
 
-def test_message_of_a_timed_out_request_is_skipped(service):
+def test_message_of_a_timed_out_request_is_skipped(
+    service, wait_for_condition
+):
     service.node.gate.clear()
     results = []
 
@@ -215,9 +223,11 @@ def test_message_of_a_timed_out_request_is_skipped(service):
 
     senders = [threading.Thread(target=send) for _ in range(2)]
 
-    for sender in senders:
-        sender.start()
-        time.sleep(0.05)
+    senders[0].start()
+
+    assert wait_for_condition(lambda: service.node.calls == 1, timeout=5)
+
+    senders[1].start()
 
     for sender in senders:
         sender.join()
@@ -225,10 +235,14 @@ def test_message_of_a_timed_out_request_is_skipped(service):
     # the first message is already inside update(); the second one is still
     # queued when both requests time out, and must not be processed
     service.node.gate.set()
-    time.sleep(0.3)
+
+    # queues are FIFO: once a later request is answered, the second message
+    # would have been processed already
+    sentinel = _call(service, 'pipe_sentinel', 'warp', {})
 
     assert [r[0].name for r in results] == ['DEADLINE_EXCEEDED'] * 2
-    assert service.node.calls == 1
+    assert sentinel['message'].payload['count'] == 1
+    assert service.node.calls == 2
     assert service.get_stats()['timeout_requests'] == 2
 
 
@@ -660,7 +674,9 @@ def test_skipped_messages_never_reach_update(wait_for_condition):
             node.put(Message(creator='src', payload=ObjectPayload(n=n)))
 
         assert wait_for_condition(lambda: node._state.get('count') == 2)
-        time.sleep(0.1)
+
+        # stop() processes what is still queued and waits for update()
+        node.stop()
 
         assert node.calls == 2
     finally:

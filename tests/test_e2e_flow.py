@@ -1,4 +1,3 @@
-import time
 import json
 import shutil
 import pathlib
@@ -12,7 +11,7 @@ import juturna as jt
 from juturna.names import PipelineStatus
 
 
-def test_simple_pipe_generated_messages(test_config):
+def test_simple_pipe_generated_messages(test_config, wait_for_condition):
     p = test_config['test_pipeline_folder']
 
     pipeline_config = {
@@ -25,7 +24,7 @@ def test_simple_pipe_generated_messages(test_config):
                 {
                     'name': 'source_1',
                     'type': 'contrib.jt_test.nodes.Sequencer',
-                    'configuration': {}
+                    'configuration': {'rate': 20}
                 },
                 {
                     'name': 'sink_1',
@@ -41,17 +40,27 @@ def test_simple_pipe_generated_messages(test_config):
     pipeline.warmup()
 
     pipeline.start()
-    time.sleep(5)
+    sink = pipeline._nodes['sink_1']
+
+    assert wait_for_condition(lambda: len(sink.messages) >= 4, timeout=5), (
+        f'Expected 4 messages, got {len(sink.messages)}'
+    )
+
     pipeline.stop()
 
-    assert len(pipeline._nodes['sink_1'].messages) == 4
+    # counted after stop(): the source sends until it is stopped
+    sent = pipeline._nodes['source_1']._transmitted
+
+    assert len(sink.messages) == sent, (
+        f'Sent {sent} messages, received {len(sink.messages)}'
+    )
 
     for message in pipeline._nodes['sink_1'].messages:
         assert isinstance(message, jt.components.Message)
         assert isinstance(message.payload, jt.payloads.AudioPayload)
 
 
-def test_simple_pipe_dumped_messages(test_config):
+def test_simple_pipe_dumped_messages(test_config, wait_for_condition):
     p = test_config['test_pipeline_folder']
 
     pipeline_config = {
@@ -64,7 +73,7 @@ def test_simple_pipe_dumped_messages(test_config):
                 {
                     'name': 'source_1',
                     'type': 'contrib.jt_test.nodes.Sequencer',
-                    'configuration': {}
+                    'configuration': {'rate': 20}
                 },
                 {
                     'name': 'sink_1',
@@ -80,7 +89,11 @@ def test_simple_pipe_dumped_messages(test_config):
     pipeline.warmup()
 
     pipeline.start()
-    time.sleep(5)
+
+    assert wait_for_condition(
+        lambda: len(pipeline._nodes['sink_1'].messages) >= 4, timeout=5
+    ), 'Expected 4 messages'
+
     pipeline.stop()
 
     for idx in range(4):
@@ -101,7 +114,7 @@ def test_simple_pipe_dumped_messages(test_config):
         assert audio.shape == (32_000, 1)
 
 
-def test_simple_pipe_aggregates_in_state(test_config):
+def test_simple_pipe_aggregates_in_state(test_config, wait_for_condition):
     p = test_config['test_pipeline_folder']
 
     pipeline_config = {
@@ -115,7 +128,8 @@ def test_simple_pipe_aggregates_in_state(test_config):
                     'name': 'source_1',
                     'type': 'contrib.jt_test.nodes.Sequencer',
                     'configuration': {
-                        'sample_rate': 100
+                        'sample_rate': 100,
+                        'rate': 20
                     }
                 },
                 {
@@ -132,7 +146,11 @@ def test_simple_pipe_aggregates_in_state(test_config):
     pipeline.warmup()
 
     pipeline.start()
-    time.sleep(5)
+
+    assert wait_for_condition(
+        lambda: pipeline._nodes['proc_1']._received >= 1, timeout=5
+    ), 'Expected a batch of 3 messages'
+
     pipeline.stop()
 
     with open(f'{p}/e2e_test_pipeline_sync/proc_1/batch_0.json') as f:

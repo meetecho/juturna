@@ -4,11 +4,13 @@ import json
 import dataclasses
 import pickle
 import threading
+import types
 
 import pytest
 import numpy as np
 
 from juturna.components import Message
+from juturna.components import _message
 
 from juturna.payloads._payloads import AudioPayload
 from juturna.payloads._payloads import ImagePayload
@@ -86,51 +88,58 @@ def test_message_init_with_payload():
     assert msg.payload == {'key': 'value'}
 
 
-def test_message_timer_context():
+@pytest.fixture
+def clock(monkeypatch):
+    """Readings of the clock timeit() uses, consumed one per call"""
+    readings = list()
+    fake_time = types.SimpleNamespace(
+        time=time.time, perf_counter=lambda: readings.pop(0)
+    )
+
+    monkeypatch.setattr(_message, 'time', fake_time)
+
+    return readings
+
+
+def test_message_timer_context(clock):
     msg = Message()
+    clock.extend([10.0, 10.5])
 
     with msg.timeit('test_timer'):
-        time.sleep(1)
+        pass
 
     assert 'test_timer' in msg.timers
     assert msg.timers['test_timer'] > 0
 
 
-def test_message_timer_duration():
+def test_message_timer_duration(clock):
     msg = Message()
-    start = time.time()
+    clock.extend([100.0, 102.0])
 
     with msg.timeit('test_timer'):
-        time.sleep(2)
-
-    elapsed = time.time() - start
-
-    assert int(msg.timers['test_timer']) == int(elapsed)
+        pass
 
     np.testing.assert_approx_equal(
-        msg.timers['test_timer'], elapsed, significant=3
+        msg.timers['test_timer'], 2.0, significant=5
     )
 
 
-def test_message_duration_timer_reset():
+def test_message_duration_timer_reset(clock):
     msg = Message()
+    clock.extend([100.0, 101.0, 200.0, 202.0])
 
-    start = time.time()
     with msg.timeit('test_timer_1'):
-        time.sleep(1)
-    elapsed_1 = time.time() - start
+        pass
 
-    start = time.time()
     with msg.timeit('test_timer_2'):
-        time.sleep(2)
-    elapsed_2 = time.time() - start
+        pass
 
     np.testing.assert_approx_equal(
-        msg.timers['test_timer_1'], elapsed_1, significant=5
+        msg.timers['test_timer_1'], 1.0, significant=5
     )
 
     np.testing.assert_approx_equal(
-        msg.timers['test_timer_2'], elapsed_2, significant=5
+        msg.timers['test_timer_2'], 2.0, significant=5
     )
 
 
@@ -292,7 +301,7 @@ def test_message_freeze_timers():
 
     with pytest.raises(TypeError) as context:
         with test_message.timeit('not_allowed'):
-            time.sleep(1)
+            pass
 
     assert 'frozen messages cannot be modified' in str(context.value)
     assert len(test_message.timers.keys()) == 0
