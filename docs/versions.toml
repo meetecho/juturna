@@ -11,6 +11,7 @@
 [current]
 nodes = [
     { label = "0.2", ref = "ed3afce2475ce587d40223f2f0418c793fe1cee8" },
+    { label = "0.1", ref = "aa5895aaac55ad23d275221961b838ad80c5dd44" },
 ]
 browser = [
     { label = "main", ref = "b99256f4dd47fe2af41e69534c9462edf42189e9" },
