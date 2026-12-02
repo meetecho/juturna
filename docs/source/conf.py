@@ -59,11 +59,15 @@ exclude_patterns = ['_build', '_includes', 'Thumbs.db', '.DS_Store']
 
 linkcheck_ignore = [
     # deployed with the site: the build does not see them online yet
-    r'https://meetecho\.github\.io/juturna/demos/',
+    r'https://meetecho\.github\.io/juturna/(demos|browser)/',
+    # local servers in the copied READMEs, run by the reader
+    r'https?://(127\.0\.0\.1|localhost)[:/]',
     # answers 403 to every client that is not a browser
     r'https://www\.meetecho\.com/',
     r'https://www\.npmjs\.com/',
 ]
+# GitHub renders README anchors with JavaScript, so linkcheck never finds them
+linkcheck_anchors_ignore_for_url = [r'https://github\.com/']
 
 # open external links in blank targets
 new_tab_link_show_external_link_icon = True
