@@ -212,6 +212,11 @@ article > section > dl.field-list > dd p {
     border-radius: 8px;
 }
 
+/* room for the highlight, which otherwise touches the text */
+.toc-tree a.reference {
+    padding: 2px 8px;
+}
+
 .sidebar-tree .reference:hover,
 .toc-tree a.reference:hover {
     background: var(--jt-soft);
@@ -498,7 +503,7 @@ table.jt-badges img {
 }
 
 .jh-head {
-  min-height: 7em;
+  min-height: 6em;
   transition: opacity 0.35s ease;
 }
 
@@ -508,12 +513,6 @@ table.jt-badges img {
 
 .jh-head p {
   margin: 0;
-}
-
-.jh-kicker {
-  font: 700 12px/1.4 var(--font-stack--monospace, ui-monospace, monospace);
-  letter-spacing: 0.08em;
-  color: var(--jh-muted);
 }
 
 .jh-title {
@@ -577,7 +576,6 @@ table.jt-badges img {
 .jh-code {
   font-size: 12.5px;
   fill: var(--jh-ink);
-  white-space: pre;
 }
 
 .jh-bx {
@@ -815,6 +813,6 @@ table.jt-badges img {
   }
 
   .jh-head {
-    min-height: 9.5em;
+    min-height: 8.75em;
   }
 }

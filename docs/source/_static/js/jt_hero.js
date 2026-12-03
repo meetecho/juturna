@@ -45,7 +45,6 @@
       head.classList.add('jh-fade');
       clearTimeout(headTimer);
       headTimer = setTimeout(() => {
-        root.querySelector('.jh-step').textContent = n + 1;
         root.querySelector('.jh-title').textContent = SCENES[n][0];
         root.querySelector('.jh-def').textContent = SCENES[n][1];
         root.querySelector('.jh-note').textContent = SCENES[n][2] || '';
