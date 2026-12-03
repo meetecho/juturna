@@ -1,0 +1,319 @@
+<figure class="jh" data-scene="0">
+  <div class="jh-head">
+    <p class="jh-kicker"><span class="jh-step">1</span> / 5</p>
+    <p class="jh-title">Fast prototyping</p>
+    <p class="jh-def">Describe a pipeline in JSON and run it: Juturna builds the nodes and wires them together.</p>
+    <p class="jh-note"></p>
+  </div>
+
+  <svg class="jh-svg jh-wide" viewBox="0 0 960 350" role="img"
+       aria-label="A Juturna pipeline built from a JSON configuration: AudioRtp feeds a Whisper transcriber, which fans out to a console notifier, an Ollama summarizer and a custom keywords node. The transcriber is then warped to three replicas on a GPU server over gRPC. Last, the catalogue: sources (microphone, RTP stream, webcam, your own), AI nodes (transcription, language model, object detection, your own) and destinations (console, webhook, speaker, your own), linked left to right.">
+    <defs>
+      <marker id="jh-ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+        <path class="jh-ahp" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+
+    <!-- groups -->
+    <g class="jh-el" data-show="3">
+      <rect class="jh-grp jh-acc" x="668" y="14" width="280" height="290" rx="14"/>
+      <text class="jh-lab jh-acc" x="684" y="34">GPU SERVER · REPLICAS</text>
+    </g>
+
+    <!-- edges -->
+    <path id="jh-e1" class="jh-ln jh-el jh-on" data-show="0-3" d="M200,168 H236"/>
+    <path id="jh-e2" class="jh-ln jh-el jh-on" data-show="0-3" d="M410,160 C430,160 428,68 446,68"/>
+    <path id="jh-e3" class="jh-ln jh-el" data-show="1-3" data-hl="1" d="M410,168 H446"/>
+    <path id="jh-e4" class="jh-ln jh-el" data-show="2-3" data-hl="2" d="M410,176 C430,176 428,268 446,268"/>
+    <path id="jh-e5" class="jh-ln jh-dash jh-el" data-show="3" data-hl="3" d="M325,196 V330 H808 V308"/>
+    <text class="jh-s jh-el" data-show="3" x="566" y="324">gRPC · private network</text>
+
+    <!-- messages -->
+    <g class="jh-msgs">
+      <circle class="jh-dot jh-el jh-on" data-show="0-3" r="4"><animateMotion dur="0.9s" repeatCount="indefinite"><mpath href="#jh-e1"/></animateMotion></circle>
+      <circle class="jh-dot jh-el jh-on" data-show="0-3" r="4"><animateMotion dur="1.3s" repeatCount="indefinite"><mpath href="#jh-e2"/></animateMotion></circle>
+      <circle class="jh-dot jh-el" data-show="1-3" r="4"><animateMotion dur="0.9s" repeatCount="indefinite"><mpath href="#jh-e3"/></animateMotion></circle>
+      <circle class="jh-dot jh-el" data-show="2-3" r="4"><animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#jh-e4"/></animateMotion></circle>
+      <circle class="jh-dot jh-el" data-show="3" r="4"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#jh-e5"/></animateMotion></circle>
+    </g>
+
+    <!-- nodes -->
+    <g class="jh-el jh-node jh-on" data-show="0-3">
+      <rect class="jh-bx" x="30" y="140" width="170" height="56" rx="12"/>
+      <text class="jh-t jh-m" x="115" y="164">audio_rtp</text>
+      <text class="jh-s" x="115" y="184">AudioRtp</text>
+    </g>
+    <g class="jh-el jh-node jh-on" data-show="0-3" data-hl="3">
+      <rect class="jh-bx" x="240" y="140" width="170" height="56" rx="12"/>
+      <text class="jh-t jh-m" x="325" y="164">transcriber</text>
+      <text class="jh-s jh-swap-a" x="325" y="184">TranscriberWhisper</text>
+      <text class="jh-s jh-swap-b jh-acc-t" x="325" y="184">warped · proxy</text>
+    </g>
+    <g class="jh-el jh-node jh-on" data-show="0-3">
+      <rect class="jh-bx" x="450" y="40" width="170" height="56" rx="12"/>
+      <text class="jh-t jh-m" x="535" y="64">console</text>
+      <text class="jh-s" x="535" y="84">NotifierConsole</text>
+    </g>
+    <g class="jh-el jh-node" data-show="1-3" data-hl="1">
+      <rect class="jh-bx" x="450" y="140" width="170" height="56" rx="12"/>
+      <text class="jh-t jh-m" x="535" y="164">summarizer</text>
+      <text class="jh-s" x="535" y="184">PrompterOllama</text>
+    </g>
+    <g class="jh-el jh-node" data-show="2-3" data-hl="2">
+      <rect class="jh-bx" x="450" y="240" width="170" height="56" rx="12"/>
+      <text class="jh-t jh-m" x="535" y="264">keywords</text>
+      <text class="jh-s" x="535" y="284">contrib.acme.nodes</text>
+    </g>
+
+    <!-- replicas -->
+    <g class="jh-el jh-node" data-show="3">
+      <rect class="jh-bx" x="688" y="60" width="240" height="56" rx="12"/>
+      <text class="jh-t jh-m" x="808" y="84">transcriber</text>
+      <text class="jh-s" x="808" y="104">replica 1</text>
+    </g>
+    <g class="jh-el jh-node jh-d1" data-show="3">
+      <rect class="jh-bx" x="688" y="138" width="240" height="56" rx="12"/>
+      <text class="jh-t jh-m" x="808" y="162">transcriber</text>
+      <text class="jh-s" x="808" y="182">replica 2</text>
+    </g>
+    <g class="jh-el jh-node jh-d2" data-show="3">
+      <rect class="jh-bx" x="688" y="216" width="240" height="56" rx="12"/>
+      <text class="jh-t jh-m" x="808" y="240">transcriber</text>
+      <text class="jh-s" x="808" y="260">replica 3</text>
+    </g>
+
+    <!-- catalogue (last scene, also the reduced-motion view) -->
+    <path id="jh-c1" class="jh-ln jh-el" data-show="4" d="M234,168 H374"/>
+    <path id="jh-c2" class="jh-ln jh-el" data-show="4" d="M584,168 H724"/>
+    <g class="jh-msgs">
+      <circle class="jh-dot jh-el" data-show="4" r="4"><animateMotion dur="1.1s" repeatCount="indefinite"><mpath href="#jh-c1"/></animateMotion></circle>
+      <circle class="jh-dot jh-el" data-show="4" r="4"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#jh-c2"/></animateMotion></circle>
+    </g>
+    <g class="jh-el jh-node" data-show="4">
+      <text class="jh-lab" x="130" y="44" text-anchor="middle">SOURCES</text>
+      <rect class="jh-bx" x="30" y="60" width="200" height="46" rx="12"/>
+      <text class="jh-t" x="130" y="79">microphone</text>
+      <text class="jh-s" x="130" y="97">MicSource</text>
+      <rect class="jh-bx" x="30" y="116" width="200" height="46" rx="12"/>
+      <text class="jh-t" x="130" y="135">RTP stream</text>
+      <text class="jh-s" x="130" y="153">AudioRtp</text>
+      <rect class="jh-bx" x="30" y="172" width="200" height="46" rx="12"/>
+      <text class="jh-t" x="130" y="191">webcam</text>
+      <text class="jh-s" x="130" y="209">VideoCapture</text>
+      <rect class="jh-bx jh-rem" x="30" y="228" width="200" height="46" rx="12"/>
+      <text class="jh-t jh-rem-t" x="130" y="256">your source</text>
+    </g>
+    <g class="jh-el jh-node" data-show="4">
+      <text class="jh-lab" x="480" y="44" text-anchor="middle">PROCESSING AND AI</text>
+      <rect class="jh-bx" x="380" y="60" width="200" height="46" rx="12"/>
+      <text class="jh-t" x="480" y="79">transcription</text>
+      <text class="jh-s" x="480" y="97">TranscriberWhisper</text>
+      <rect class="jh-bx" x="380" y="116" width="200" height="46" rx="12"/>
+      <text class="jh-t" x="480" y="135">language model</text>
+      <text class="jh-s" x="480" y="153">PrompterOllama</text>
+      <rect class="jh-bx" x="380" y="172" width="200" height="46" rx="12"/>
+      <text class="jh-t" x="480" y="191">object detection</text>
+      <text class="jh-s" x="480" y="209">DetectorYolox</text>
+      <rect class="jh-bx jh-rem" x="380" y="228" width="200" height="46" rx="12"/>
+      <text class="jh-t jh-rem-t" x="480" y="256">your node</text>
+    </g>
+    <g class="jh-el jh-node" data-show="4">
+      <text class="jh-lab" x="830" y="44" text-anchor="middle">DESTINATIONS</text>
+      <rect class="jh-bx" x="730" y="60" width="200" height="46" rx="12"/>
+      <text class="jh-t" x="830" y="79">console</text>
+      <text class="jh-s" x="830" y="97">NotifierConsole</text>
+      <rect class="jh-bx" x="730" y="116" width="200" height="46" rx="12"/>
+      <text class="jh-t" x="830" y="135">webhook</text>
+      <text class="jh-s" x="830" y="153">NotifierHTTP</text>
+      <rect class="jh-bx" x="730" y="172" width="200" height="46" rx="12"/>
+      <text class="jh-t" x="830" y="191">speaker</text>
+      <text class="jh-s" x="830" y="209">SpeakerSink</text>
+      <rect class="jh-bx jh-rem" x="730" y="228" width="200" height="46" rx="12"/>
+      <text class="jh-t jh-rem-t" x="830" y="256">your sink</text>
+    </g>
+
+    <!-- JSON card -->
+    <g class="jh-el jh-on" data-show="0">
+      <rect class="jh-cbg" x="668" y="14" width="280" height="296" rx="14"/>
+      <text class="jh-lab" x="684" y="38">PIPELINE.JSON</text>
+      <text class="jh-code" x="684" y="64">
+        <tspan x="684" dy="0">"nodes": [</tspan>
+        <tspan x="696" dy="20">{ "name": "audio_rtp",</tspan>
+        <tspan x="708" dy="18">"type": "AudioRtp" },</tspan>
+        <tspan x="696" dy="20">{ "name": "transcriber",</tspan>
+        <tspan x="708" dy="18">"type": "TranscriberWhisper" },</tspan>
+        <tspan x="696" dy="20">{ "name": "console", ... }</tspan>
+        <tspan x="684" dy="20">],</tspan>
+        <tspan x="684" dy="20">"links": [</tspan>
+        <tspan x="696" dy="20">{ "from": "audio_rtp",</tspan>
+        <tspan x="708" dy="18">"to": "transcriber" }, ...</tspan>
+        <tspan x="684" dy="20">]</tspan>
+      </text>
+    </g>
+
+    <!-- code card -->
+    <g class="jh-el" data-show="2">
+      <rect class="jh-cbg" x="668" y="14" width="280" height="296" rx="14"/>
+      <text class="jh-lab" x="684" y="38">KEYWORDS.PY</text>
+      <text class="jh-code" x="684" y="66">
+        <tspan x="684" dy="0">class Keywords(Node):</tspan>
+        <tspan x="700" dy="26">def update(self, message,</tspan>
+        <tspan x="790" dy="18">**kwargs):</tspan>
+        <tspan x="716" dy="26">words = spot(message.payload)</tspan>
+        <tspan x="716" dy="22">out = Message(</tspan>
+        <tspan x="732" dy="18">creator=self.name,</tspan>
+        <tspan x="732" dy="18">payload=words)</tspan>
+        <tspan x="716" dy="22">self.transmit(out)</tspan>
+      </text>
+    </g>
+  </svg>
+
+  <svg class="jh-svg jh-narrow" viewBox="0 0 370 425" role="img" aria-label="A Juturna pipeline built from a JSON configuration: AudioRtp feeds a Whisper transcriber, which fans out to a console notifier, an Ollama summarizer and a custom keywords node. The transcriber is then warped to three replicas on a GPU server over gRPC. Last, the catalogue: sources (microphone, RTP stream, webcam, your own), AI nodes (transcription, language model, object detection, your own) and destinations (console, webhook, speaker, your own), linked left to right.">
+    <defs>
+      <marker id="jh-ahn" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+        <path class="jh-ahp" d="M0,0 L10,5 L0,10 z"/>
+      </marker>
+    </defs>
+    <g class="jh-el" data-show="3">
+      <rect class="jh-grp jh-acc" x="4" y="252" width="362" height="168" rx="14"/>
+      <text class="jh-lab jh-acc" x="18" y="274">GPU SERVER · REPLICAS</text>
+    </g>
+    <path id="jh-n1" class="jh-ln jh-lnn jh-el jh-on" data-show="0-3" d="M185,58 V84"/>
+    <path id="jh-n2" class="jh-ln jh-lnn jh-el jh-on" data-show="0-3" d="M160,136 C160,156 70,150 70,172"/>
+    <path id="jh-n3" class="jh-ln jh-lnn jh-el" data-show="1-3" data-hl="1" d="M185,136 V172"/>
+    <path id="jh-n4" class="jh-ln jh-lnn jh-el" data-show="2-3" data-hl="2" d="M210,136 C210,156 300,150 300,172"/>
+    <path id="jh-n5" class="jh-ln jh-lnn jh-dash jh-el" data-show="3" data-hl="3" d="M100,112 H8 V248"/>
+    <text class="jh-s jh-el" data-show="3" x="14" y="162" style="text-anchor:start">gRPC</text>
+    <g class="jh-msgs">
+      <circle class="jh-dot jh-el jh-on" data-show="0-3" r="4"><animateMotion dur="0.9s" repeatCount="indefinite"><mpath href="#jh-n1"/></animateMotion></circle>
+      <circle class="jh-dot jh-el jh-on" data-show="0-3" r="4"><animateMotion dur="1.3s" repeatCount="indefinite"><mpath href="#jh-n2"/></animateMotion></circle>
+      <circle class="jh-dot jh-el" data-show="1-3" r="4"><animateMotion dur="0.9s" repeatCount="indefinite"><mpath href="#jh-n3"/></animateMotion></circle>
+      <circle class="jh-dot jh-el" data-show="2-3" r="4"><animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#jh-n4"/></animateMotion></circle>
+      <circle class="jh-dot jh-el" data-show="3" r="4"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#jh-n5"/></animateMotion></circle>
+    </g>
+    <g class="jh-el jh-node jh-on" data-show="0-3">
+      <rect class="jh-bx" x="100" y="10" width="170" height="48" rx="12"/>
+      <text class="jh-t jh-m" x="185" y="31">audio_rtp</text>
+      <text class="jh-s" x="185" y="48">AudioRtp</text>
+    </g>
+    <g class="jh-el jh-node jh-on" data-show="0-3" data-hl="3">
+      <rect class="jh-bx" x="100" y="88" width="170" height="48" rx="12"/>
+      <text class="jh-t jh-m" x="185" y="109">transcriber</text>
+      <text class="jh-s jh-swap-a" x="185" y="126">TranscriberWhisper</text>
+      <text class="jh-s jh-swap-b jh-acc-t" x="185" y="126">warped · proxy</text>
+    </g>
+    <g class="jh-el jh-node jh-on" data-show="0-3">
+      <rect class="jh-bx" x="20" y="176" width="100" height="48" rx="12"/>
+      <text class="jh-t jh-m" x="70" y="197">console</text>
+      <text class="jh-s" x="70" y="214">Notifier…</text>
+    </g>
+    <g class="jh-el jh-node" data-show="1-3" data-hl="1">
+      <rect class="jh-bx" x="135" y="176" width="100" height="48" rx="12"/>
+      <text class="jh-t jh-m" x="185" y="197">summarizer</text>
+      <text class="jh-s" x="185" y="214">Ollama</text>
+    </g>
+    <g class="jh-el jh-node" data-show="2-3" data-hl="2">
+      <rect class="jh-bx" x="250" y="176" width="100" height="48" rx="12"/>
+      <text class="jh-t jh-m" x="300" y="197">keywords</text>
+      <text class="jh-s" x="300" y="214">your node</text>
+    </g>
+    <g class="jh-el jh-node" data-show="3">
+      <rect class="jh-bx" x="14" y="300" width="110" height="52" rx="12"/>
+      <text class="jh-t jh-m" x="69" y="323">transcriber</text>
+      <text class="jh-s" x="69" y="340">replica 1</text>
+    </g>
+    <g class="jh-el jh-node jh-d1" data-show="3">
+      <rect class="jh-bx" x="130" y="300" width="110" height="52" rx="12"/>
+      <text class="jh-t jh-m" x="185" y="323">transcriber</text>
+      <text class="jh-s" x="185" y="340">replica 2</text>
+    </g>
+    <g class="jh-el jh-node jh-d2" data-show="3">
+      <rect class="jh-bx" x="246" y="300" width="110" height="52" rx="12"/>
+      <text class="jh-t jh-m" x="301" y="323">transcriber</text>
+      <text class="jh-s" x="301" y="340">replica 3</text>
+    </g>
+    <g class="jh-el jh-on" data-show="0">
+      <rect class="jh-cbg" x="4" y="252" width="362" height="168" rx="14"/>
+      <text class="jh-lab" x="18" y="274">PIPELINE.JSON</text>
+      <text class="jh-code" x="18" y="298">
+        <tspan x="18" dy="0">"nodes": [</tspan>
+        <tspan x="28" dy="18">{ "name": "audio_rtp", "type": "AudioRtp" },</tspan>
+        <tspan x="28" dy="18">{ "name": "transcriber", ... },</tspan>
+        <tspan x="28" dy="18">{ "name": "console", ... } ],</tspan>
+        <tspan x="18" dy="22">"links": [</tspan>
+        <tspan x="28" dy="18">{ "from": "audio_rtp", "to": "transcriber" },</tspan>
+        <tspan x="28" dy="18">... ]</tspan>
+      </text>
+    </g>
+    <g class="jh-el" data-show="2">
+      <rect class="jh-cbg" x="4" y="252" width="362" height="168" rx="14"/>
+      <text class="jh-lab" x="18" y="274">KEYWORDS.PY</text>
+      <text class="jh-code" x="18" y="298">
+        <tspan x="18" dy="0">class Keywords(Node):</tspan>
+        <tspan x="30" dy="20">def update(self, message, **kwargs):</tspan>
+        <tspan x="42" dy="20">words = spot(message.payload)</tspan>
+        <tspan x="42" dy="20">out = Message(creator=self.name,</tspan>
+        <tspan x="140" dy="18">payload=words)</tspan>
+        <tspan x="42" dy="20">self.transmit(out)</tspan>
+      </text>
+    </g>
+    <path id="jh-nc1" class="jh-ln jh-lnn jh-el" data-show="4" d="M185,116 V142"/>
+    <path id="jh-nc2" class="jh-ln jh-lnn jh-el" data-show="4" d="M185,256 V282"/>
+    <g class="jh-msgs">
+      <circle class="jh-dot jh-el" data-show="4" r="4"><animateMotion dur="0.9s" repeatCount="indefinite"><mpath href="#jh-nc1"/></animateMotion></circle>
+      <circle class="jh-dot jh-el" data-show="4" r="4"><animateMotion dur="1.1s" repeatCount="indefinite"><mpath href="#jh-nc2"/></animateMotion></circle>
+    </g>
+    <g class="jh-el jh-node" data-show="4">
+      <text class="jh-lab" x="185" y="16" text-anchor="middle">SOURCES</text>
+      <rect class="jh-bx" x="10" y="24" width="170" height="42" rx="12"/>
+      <text class="jh-t" x="95" y="42">microphone</text>
+      <text class="jh-s" x="95" y="59">MicSource</text>
+      <rect class="jh-bx" x="190" y="24" width="170" height="42" rx="12"/>
+      <text class="jh-t" x="275" y="42">RTP stream</text>
+      <text class="jh-s" x="275" y="59">AudioRtp</text>
+      <rect class="jh-bx" x="10" y="72" width="170" height="42" rx="12"/>
+      <text class="jh-t" x="95" y="90">webcam</text>
+      <text class="jh-s" x="95" y="107">VideoCapture</text>
+      <rect class="jh-bx jh-rem" x="190" y="72" width="170" height="42" rx="12"/>
+      <text class="jh-t jh-rem-t" x="275" y="98">your source</text>
+    </g>
+    <g class="jh-el jh-node" data-show="4">
+      <text class="jh-lab" x="185" y="156" text-anchor="middle">PROCESSING AND AI</text>
+      <rect class="jh-bx" x="10" y="164" width="170" height="42" rx="12"/>
+      <text class="jh-t" x="95" y="182">transcription</text>
+      <text class="jh-s" x="95" y="199">TranscriberWhisper</text>
+      <rect class="jh-bx" x="190" y="164" width="170" height="42" rx="12"/>
+      <text class="jh-t" x="275" y="182">language model</text>
+      <text class="jh-s" x="275" y="199">PrompterOllama</text>
+      <rect class="jh-bx" x="10" y="212" width="170" height="42" rx="12"/>
+      <text class="jh-t" x="95" y="230">object detection</text>
+      <text class="jh-s" x="95" y="247">DetectorYolox</text>
+      <rect class="jh-bx jh-rem" x="190" y="212" width="170" height="42" rx="12"/>
+      <text class="jh-t jh-rem-t" x="275" y="238">your node</text>
+    </g>
+    <g class="jh-el jh-node" data-show="4">
+      <text class="jh-lab" x="185" y="296" text-anchor="middle">DESTINATIONS</text>
+      <rect class="jh-bx" x="10" y="304" width="170" height="42" rx="12"/>
+      <text class="jh-t" x="95" y="322">console</text>
+      <text class="jh-s" x="95" y="339">NotifierConsole</text>
+      <rect class="jh-bx" x="190" y="304" width="170" height="42" rx="12"/>
+      <text class="jh-t" x="275" y="322">webhook</text>
+      <text class="jh-s" x="275" y="339">NotifierHTTP</text>
+      <rect class="jh-bx" x="10" y="352" width="170" height="42" rx="12"/>
+      <text class="jh-t" x="95" y="370">speaker</text>
+      <text class="jh-s" x="95" y="387">SpeakerSink</text>
+      <rect class="jh-bx jh-rem" x="190" y="352" width="170" height="42" rx="12"/>
+      <text class="jh-t jh-rem-t" x="275" y="378">your sink</text>
+    </g>
+  </svg>
+
+  <nav class="jh-nav" aria-label="Animation scenes">
+    <button type="button" data-go="0"></button>
+    <button type="button" data-go="1"></button>
+    <button type="button" data-go="2"></button>
+    <button type="button" data-go="3"></button>
+    <button type="button" data-go="4"></button>
+    <button type="button" class="jh-pause" aria-label="Pause animation" aria-pressed="false"></button>
+  </nav>
+  <p class="jh-next">Missing a node, or taking a pipeline to production? <a href="work_with_meetecho.html">Work with Meetecho</a></p>
+</figure>
