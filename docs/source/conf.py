@@ -96,6 +96,8 @@ add_module_names = False
 
 html_css_files = ['css/meetecho_style.css']
 
+html_js_files = ['js/jt_hero.js']
+
 # colours and fonts from the Meetecho design system tokens
 _font_stack = (
     '"Ubuntu derivative Juturna", system-ui, -apple-system, "Segoe UI", '

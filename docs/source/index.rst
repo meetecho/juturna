@@ -108,23 +108,13 @@ Juturna
      <tr><td>
        <a href="https://www.meetecho.com/en/?utm_source=juturna-docs&amp;utm_medium=docs&amp;utm_campaign=juturna3"><img alt="By Meetecho" src="https://img.shields.io/badge/by-Meetecho-1a6dad?style=for-the-badge"></a>
        <a href="https://github.com/meetecho/juturna/blob/main/LICENSE"><img alt="License MIT" src="https://img.shields.io/github/license/meetecho/juturna?style=for-the-badge"></a>
-       <a href="https://github.com/astral-sh/ruff"><img alt="Ruff" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json&amp;style=for-the-badge"></a>
-     </td></tr>
-     <tr><td>
        <a href="https://pypi.org/project/juturna/"><img alt="PyPI juturna" src="https://img.shields.io/pypi/v/juturna?style=for-the-badge&amp;label=juturna"></a>
        <a href="https://pypi.org/project/juturna/"><img alt="Python versions" src="https://img.shields.io/pypi/pyversions/juturna?style=for-the-badge"></a>
        <a href="https://github.com/meetecho/juturna/actions/workflows/unit-tests.yml"><img alt="Unit tests" src="https://img.shields.io/github/actions/workflow/status/meetecho/juturna/unit-tests.yml?branch=main&amp;style=for-the-badge&amp;label=tests"></a>
-       <a href="https://github.com/meetecho/juturna/actions/workflows/gh-pages.yml"><img alt="Docs" src="https://img.shields.io/github/actions/workflow/status/meetecho/juturna/gh-pages.yml?branch=main&amp;style=for-the-badge&amp;label=docs"></a>
      </td></tr>
      <tr><td>
        <a href="https://pypi.org/project/juturna-nodes/"><img alt="PyPI juturna-nodes" src="https://img.shields.io/pypi/v/juturna-nodes?style=for-the-badge&amp;label=juturna-nodes"></a>
-       <a href="https://pypi.org/project/juturna-nodes/"><img alt="Python versions" src="https://img.shields.io/pypi/pyversions/juturna-nodes?style=for-the-badge"></a>
-       <a href="https://github.com/meetecho/juturna_nodes/actions/workflows/unit-tests.yml"><img alt="Unit tests" src="https://img.shields.io/github/actions/workflow/status/meetecho/juturna_nodes/unit-tests.yml?branch=main&amp;style=for-the-badge&amp;label=tests"></a>
-     </td></tr>
-     <tr><td>
        <a href="https://www.npmjs.com/package/juturna-browser"><img alt="npm juturna-browser" src="https://img.shields.io/npm/v/juturna-browser?style=for-the-badge&amp;label=juturna-browser"></a>
-       <a href="https://github.com/meetecho/juturna-browser/actions/workflows/nodes.yml"><img alt="Node imports" src="https://img.shields.io/github/actions/workflow/status/meetecho/juturna-browser/nodes.yml?branch=main&amp;style=for-the-badge&amp;label=node%20imports"></a>
-       <a href="browser/demos.html"><img alt="Browser demos" src="https://img.shields.io/badge/browser-demos-1a6dad?style=for-the-badge"></a>
      </td></tr>
    </table>
 
@@ -135,15 +125,8 @@ file, and Juturna runs the graph. The pipeline you try out in one process is
 the one you deploy: behind an HTTP service, or with its heaviest nodes on
 other machines, such as a model on a GPU, without rewriting its nodes.
 
-.. container:: jt-figure
-
-   .. raw:: html
-      :file: diagrams/what_juturna_is.svg
-
-   .. raw:: html
-      :file: diagrams/what_juturna_is_narrow.svg
-
-   **Figure 1.** A pipeline: sources, processing and AI nodes, and destinations, wired in one JSON file. The dashed nodes are yours: write your node or let Meetecho build it for you (:ref:`Write your first nodes <tutorial>`, :doc:`Work with Meetecho <work_with_meetecho>`).
+.. raw:: html
+   :file: diagrams/juturna_hero.html
 
 Quick start
 -----------

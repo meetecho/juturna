@@ -478,3 +478,343 @@ table.jt-badges img {
     display: block;
     height: 28px;
 }
+
+/* the animated diagram on the home page (diagrams/juturna_hero.html) */
+.jh {
+  --jh-surface: var(--jt-surface);
+  --jh-soft: var(--jt-soft);
+  --jh-ink: var(--jt-ink);
+  --jh-muted: var(--jt-muted);
+  --jh-line: var(--jt-line);
+  --jh-line-strong: var(--jt-line-strong);
+  --jh-accent: var(--jt-accent-strong);
+  --jh-accent-soft: var(--jt-accent-soft);
+  margin: 1.5rem 0 2rem;
+  padding: 20px;
+  background: var(--jh-soft);
+  border: 1px solid var(--jh-line);
+  border-radius: var(--jt-radius);
+  color: var(--jh-ink);
+}
+
+.jh-head {
+  min-height: 7em;
+  transition: opacity 0.35s ease;
+}
+
+.jh-head.jh-fade {
+  opacity: 0;
+}
+
+.jh-head p {
+  margin: 0;
+}
+
+.jh-kicker {
+  font: 700 12px/1.4 var(--font-stack--monospace, ui-monospace, monospace);
+  letter-spacing: 0.08em;
+  color: var(--jh-muted);
+}
+
+.jh-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--jh-accent);
+}
+
+.jh-def {
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--jh-ink);
+}
+
+.jh-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 8px;
+}
+
+.jh-svg text {
+  font-family: var(--font-stack, system-ui, sans-serif);
+}
+
+.jh-t {
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--jh-ink);
+  text-anchor: middle;
+}
+
+.jh-svg .jh-m,
+.jh-svg .jh-code {
+  font-family: var(--font-stack--monospace, ui-monospace, monospace);
+}
+
+.jh-m {
+  font-size: 14px;
+}
+
+.jh-s {
+  font-size: 13px;
+  fill: var(--jh-muted);
+  text-anchor: middle;
+}
+
+.jh-lab {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  fill: var(--jh-muted);
+}
+
+.jh-lab.jh-acc,
+.jh-acc-t {
+  fill: var(--jh-accent);
+}
+
+.jh-code {
+  font-size: 12.5px;
+  fill: var(--jh-ink);
+  white-space: pre;
+}
+
+.jh-bx {
+  fill: var(--jh-surface);
+  stroke: var(--jh-line-strong);
+  stroke-width: 1.5;
+  transition: fill 0.4s, stroke 0.4s, stroke-width 0.4s;
+}
+
+.jh-cbg {
+  fill: var(--jh-surface);
+  stroke: var(--jh-line);
+  stroke-width: 1;
+}
+
+.jh-grp {
+  fill: none;
+  stroke: var(--jh-line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+}
+
+.jh-grp.jh-acc {
+  stroke: var(--jh-accent);
+}
+
+.jh-ln {
+  fill: none;
+  stroke: var(--jh-line-strong);
+  stroke-width: 1.8;
+  marker-end: url(#jh-ah);
+  opacity: 0;
+  transition: opacity 0.45s ease 0.3s, stroke 0.4s, stroke-width 0.4s;
+}
+
+.jh-ln.jh-on {
+  opacity: 1;
+}
+
+.jh-ln.jh-dash {
+  stroke-dasharray: 6 5;
+}
+
+.jh-ahp {
+  fill: var(--jh-line-strong);
+}
+
+.jh-dot {
+  fill: var(--jh-accent);
+}
+
+/* show / hide */
+.jh-el:not(.jh-ln) {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.jh-el.jh-on:not(.jh-ln) {
+  opacity: 1;
+}
+
+.jh-el.jh-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.92);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.jh-el.jh-node.jh-on {
+  transform: none;
+}
+
+.jh-d1.jh-on {
+  transition-delay: 0.5s;
+}
+
+.jh-d2.jh-on {
+  transition-delay: 1s;
+}
+
+.jh-dot.jh-on {
+  transition-delay: 0.9s;
+}
+
+/* highlight: accent fill and thicker border, not colour alone */
+.jh-hl .jh-bx {
+  fill: var(--jh-accent-soft);
+  stroke: var(--jh-accent);
+  stroke-width: 3;
+}
+
+.jh-ln.jh-hl {
+  stroke: var(--jh-accent);
+  stroke-width: 3;
+}
+
+.jh-swap-b,
+.jh[data-scene='3'] .jh-swap-a {
+  opacity: 0;
+}
+
+.jh[data-scene='3'] .jh-swap-b {
+  opacity: 1;
+}
+
+.jh-swap-a,
+.jh-swap-b {
+  transition: opacity 0.4s;
+}
+
+.jh[data-scene='3'] .jh-hl .jh-bx {
+  stroke-dasharray: 6 5;
+}
+
+/* navigation */
+.jh-nav {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.jh-nav button {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 1.5px solid var(--jh-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.jh-nav button[aria-current='true'] {
+  background: var(--jh-accent);
+  border-color: var(--jh-accent);
+}
+
+.jh-nav button:focus-visible {
+  outline: 2px solid var(--jh-accent);
+  outline-offset: 2px;
+}
+
+.jh-nav .jh-pause {
+  width: 24px;
+  height: 24px;
+  margin-left: 8px;
+  border-radius: 6px;
+  position: relative;
+}
+
+.jh-pause::before,
+.jh-pause::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  width: 3px;
+  height: 9px;
+  background: var(--jh-muted);
+}
+
+.jh-pause::before {
+  left: 7px;
+}
+
+.jh-pause::after {
+  left: 12px;
+}
+
+.jh-pause[aria-pressed='true']::before {
+  left: 8px;
+  width: 0;
+  height: 0;
+  background: none;
+  border-left: 9px solid var(--jh-muted);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  top: 5.5px;
+}
+
+.jh-pause[aria-pressed='true']::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jh * {
+    transition: none !important;
+  }
+
+  .jh-msgs {
+    display: none;
+  }
+}
+
+.jh-note {
+  font-size: 0.85rem;
+  color: var(--jh-muted);
+}
+
+.jh-bx.jh-rem {
+  fill: none;
+  stroke-dasharray: 6 5;
+}
+
+.jh-rem-t {
+  fill: var(--jh-muted);
+  font-weight: 400;
+}
+
+.jh-next {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.jh-ln.jh-lnn {
+  marker-end: url(#jh-ahn);
+}
+
+.jh-svg.jh-narrow {
+  display: none;
+}
+
+@media (max-width: 40em) {
+  .jh {
+    padding: 14px 12px;
+  }
+
+  .jh-svg.jh-wide {
+    display: none;
+  }
+
+  .jh-svg.jh-narrow {
+    display: block;
+  }
+
+  .jh-head {
+    min-height: 9.5em;
+  }
+}

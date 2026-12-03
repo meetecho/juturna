@@ -6,9 +6,6 @@ on:
   pull_request:
 
 env:
-  # pages and demos built from these commits
-  JUTURNA_NODES_REF: ed3afce2475ce587d40223f2f0418c793fe1cee8
-  JUTURNA_BROWSER_REF: b99256f4dd47fe2af41e69534c9462edf42189e9
   JUTURNA_NODES_DIR: ${{ github.workspace }}/juturna_nodes
   JUTURNA_BROWSER_DIR: ${{ github.workspace }}/juturna-browser
 
@@ -24,6 +21,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Setup Python and Sphinx
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # pages and demos of the current version: the default refs listed in
+      # docs/versions.toml, which docs/build_site.py checks
+      - name: Read the refs of the current version
+        run: |
+          python3 - >> "$GITHUB_ENV" <<'EOF'
+          import tomllib
+          current = tomllib.load(open('docs/versions.toml', 'rb'))['current']
+          print('JUTURNA_NODES_REF=' + current['nodes'][0]['ref'])
+          print('JUTURNA_BROWSER_REF=' + current['browser'][0]['ref'])
+          EOF
+
       - name: Checkout juturna-nodes
         uses: actions/checkout@v4
         with:
@@ -38,25 +52,9 @@ jobs:
           ref: ${{ env.JUTURNA_BROWSER_REF }}
           path: juturna-browser
 
-      # Setup Python and Sphinx
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
       - name: Install dependencies
         run: |
           pip install "./[doc]"
-
-      # Run autodoc
-      - name: Generate documentation
-        run: |
-          sphinx-apidoc -f -o docs/source/apis --no-toc juturna/
-
-      # Build docs
-      - name: Build Sphinx
-        run: |
-          sphinx-build -b html docs/source/ docs/build/html
 
       # on pull requests only: a third-party site down must not stop a deploy
       - name: Check links
@@ -71,17 +69,11 @@ jobs:
           path: juturna-browser/vendor
           key: demo-assets-${{ hashFiles('juturna-browser/**/assets.toml', 'docs/build_demos.sh') }}
 
-      - name: Build demos
+      # every version in docs/versions.toml, the demos and the version menu;
+      # Pages serves the docs/ folder of the gh-pages branch
+      - name: Build site
         run: |
-          docs/build_demos.sh "$JUTURNA_BROWSER_DIR" "$JUTURNA_NODES_DIR" \
-            docs/build/html/demos
-
-      # copy static files and assets
-      - name: Prepare site
-        run: |
-          mkdir -p site
-          touch docs/build/html/.nojekyll
-          cp -r docs/build/html site/docs
+          python docs/build_site.py site/docs
 
       # Deploy on gh-pages
       - name: Deploy
