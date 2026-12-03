@@ -5,14 +5,16 @@
 # `ref` and served under /v/<version>/.
 #
 # `nodes` and `browser` list the compatible juturna-nodes and juturna-browser
-# commits, the first one is the default. Each extra entry is one more full
+# release tags, the first one is the default. Each extra entry is one more full
 # build of that juturna version, and the site shows a menu to switch.
 
 [current]
 nodes = [
-    { label = "0.2", ref = "ed3afce2475ce587d40223f2f0418c793fe1cee8" },
-    { label = "0.1", ref = "aa5895aaac55ad23d275221961b838ad80c5dd44" },
+    { label = "0.2", ref = "juturna-nodes-v0.2.0" },
+    { label = "0.1", ref = "juturna-nodes-v0.1.1" },
 ]
+# v0.2.1 plus meetecho/juturna-browser#53, which takes the measurements out of
+# its docs: back to a tag once a release includes it
 browser = [
     { label = "main", ref = "b99256f4dd47fe2af41e69534c9462edf42189e9" },
 ]
