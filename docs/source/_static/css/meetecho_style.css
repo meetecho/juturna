@@ -212,6 +212,11 @@ article > section > dl.field-list > dd p {
     border-radius: 8px;
 }
 
+/* room for the highlight, which otherwise touches the text */
+.toc-tree a.reference {
+    padding: 2px 8px;
+}
+
 .sidebar-tree .reference:hover,
 .toc-tree a.reference:hover {
     background: var(--jt-soft);
