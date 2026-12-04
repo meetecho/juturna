@@ -42,7 +42,8 @@ juturna = "juturna.__main__:main"
 [project.optional-dependencies]
 httpwrapper = [
     "fastapi>=0.127.1",
-    "fastapi-cli>=0.0.7,<0.0.8"
+    "fastapi-cli>=0.0.7,<0.0.8",
+    "opentelemetry-api<1.46"
 ]
 pipebuilder = [
     "prompt_toolkit>=3.0.52",
