@@ -22,7 +22,9 @@ Juturna finds nodes in installed Python packages, under three namespaces:
   your nodes go, with ``<package>`` being your name or the name of your
   organisation.
 
-A node repository has this layout:
+A node package can hold as many nodes as you like: each has its own folder
+under ``nodes/``, and they are installed together. A node repository has this
+layout:
 
 .. code-block:: text
 
@@ -32,11 +34,13 @@ A node repository has this layout:
         ├── __init__.py
         └── nodes/
             ├── __init__.py
-            └── _<node_name>/
-                ├── <node_name>.py
-                ├── config.toml
-                ├── requirements.txt
-                └── README.md
+            ├── _<node_name>/
+            │   ├── <node_name>.py
+            │   ├── config.toml
+            │   ├── requirements.txt
+            │   └── README.md
+            └── _<other_node_name>/
+                └── ...
 
 ``juturna`` and ``juturna/contrib`` are namespaces shared by every node
 package installed, so they must **not** have an ``__init__.py`` file.
@@ -67,6 +71,18 @@ class in ``nodes/__init__.py``:
 
 The node type it prints is what goes in the ``type`` field of a pipeline
 configuration.
+
+To add another node to the same package, run ``stub`` again from the same
+place with the same ``--package`` and a new ``--node-name``: the new folder
+sits next to the first one, and the class is added to the same
+``_AVAILABLE_PLUGINS``:
+
+.. code-block:: python
+
+    _AVAILABLE_PLUGINS: dict[str, str] = {
+        'RedCatDetector': '._red_cat_detector.red_cat_detector',
+        'CatCounter': '._cat_counter.cat_counter',
+    }
 
 If you create the files by hand:
 
@@ -320,14 +336,32 @@ using ``hatchling``:
     only-include = ["src/juturna/contrib/catwatch"]
     sources = ["src"]
 
+Every node of the package is listed in ``_AVAILABLE_PLUGINS`` and lives
+under ``src/juturna/contrib/catwatch``, so this one configuration packages
+all of them.
+
 Install it in the environment where your pipelines run:
 
 .. code-block:: console
 
     (.venv) $ pip install .
 
-While developing, ``export PYTHONPATH=src`` from the root of the repository
-does the same job without installing anything.
+While you are developing the nodes, you can skip the installation and add
+the ``src`` folder of the repository to ``PYTHONPATH`` instead:
+
+.. code-block:: console
+
+    (.venv) $ export PYTHONPATH="$PWD/src"
+
+Run it from the root of the repository, in the shell where you launch the
+pipelines. Juturna then finds the nodes in your working copy, so a change to
+their code is picked up at the next run, with no reinstall. Two things to
+keep in mind:
+
+- nothing is installed, so the dependencies of the package (here
+  ``juturna-nodes[detector-yolox]``) must already be in the environment;
+- the setting lasts only for that shell. For pipelines run by others, or in
+  production, install the package.
 
 Use the node
 ------------
