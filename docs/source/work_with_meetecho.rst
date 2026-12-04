@@ -41,7 +41,10 @@ Janus.
 Support
 -------
 Meetecho supports the pipelines you run in production: answers from the
-maintainers, fixes, and upgrades between Juturna versions. Vulnerabilities
+maintainers, fixes, and upgrades between Juturna versions. With support,
+fixes reach every 3.x minor release for 18 months, longer by contract; the
+release lines, and what the community gets, are in
+:doc:`explain/releases_support`. Vulnerabilities
 follow the `security policy <https://github.com/meetecho/juturna/blob/main/SECURITY.md>`_, which says how to report them
 privately and how Meetecho, as the open-source software steward of Juturna
 under the EU Cyber Resilience Act, handles and discloses them.

@@ -38,19 +38,21 @@ Out of scope:
 
 ## 2. Supported versions
 
-Security fixes are provided, on a best-effort basis, for:
+Security fixes are released as patch releases, on a best-effort basis, for:
 
-| Version                          | Supported |
-| --------------------------------- | :-------: |
-| `main` (latest development)       | ✅        |
-| Latest major release              | ✅        |
-| Previous LTS release (if any)     | ✅        |
-| Older / unmaintained releases     | ❌        |
+| Version                                  | Supported               |
+| ---------------------------------------- | :---------------------: |
+| `main` (latest development)              | ✅                      |
+| Latest 3.x minor release                 | ✅                      |
+| 2.x                                      | ✅ until 12 May 2027    |
+| Older 3.x minors and other releases      | ❌                      |
 
-Juturna follows [Semantic Versioning](https://semver.org). Supported
-release lines are also listed in `CHANGELOG.md`. Juturna evolves quickly,
-so the set of actively patched versions may change between minor
-releases. This table is kept up to date.
+With Meetecho support, fixes are also provided on every 3.x minor release
+for 18 months from its release, and beyond that by contract. Juturna
+follows [Semantic Versioning](https://semver.org). Release lines and the
+deprecation policy are described in
+[Juturna in production](https://meetecho.github.io/juturna/explain/releases_support.html).
+This table is kept up to date.
 
 ## 3. How to report a vulnerability
 
@@ -158,5 +160,5 @@ the Git history of this file for prior versions.
 
 ---
 
-Last updated: 2026-11-17. Maintained by Meetecho as open-source software
+Last updated: 2026-12-04. Maintained by Meetecho as open-source software
 steward of Juturna, pursuant to Article 24 of Regulation (EU) 2024/2847.
