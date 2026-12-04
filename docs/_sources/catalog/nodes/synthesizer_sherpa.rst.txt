@@ -1,0 +1,72 @@
+.. _node-synthesizer-sherpa:
+
+``SynthesizerSherpa``
+=====================
+
+:bdg-primary:`processing` :bdg-secondary-line:`extra: synthesizer-sherpa`
+
+Text to speech with sherpa-onnx, on CPU and without torch: the text of each message becomes one audio message.
+
+:Node type: ``SynthesizerSherpa``
+:Input: ``ObjectPayload``
+:Output: ``AudioPayload``
+:Extra: ``synthesizer-sherpa``
+
+.. code-block:: console
+
+    $ pip install "juturna-nodes[synthesizer-sherpa]"
+
+The node downloads its default model on first use. The node README describes
+the model cache, the input and output messages, and the licenses of the code
+and the weights.
+
+Model and lexicon
+-----------------
+
+.. include:: synthesizer_sherpa.readme0.inc
+    :parser: myst_parser.sphinx_
+
+Arguments
+---------
+
+.. include:: synthesizer_sherpa.readme1.inc
+    :parser: myst_parser.sphinx_
+
+Input message
+-------------
+
+.. include:: synthesizer_sherpa.readme2.inc
+    :parser: myst_parser.sphinx_
+
+Output message
+--------------
+
+.. include:: synthesizer_sherpa.readme3.inc
+    :parser: myst_parser.sphinx_
+
+License
+-------
+
+.. include:: synthesizer_sherpa.readme4.inc
+    :parser: myst_parser.sphinx_
+
+Pipeline usage
+--------------
+
+.. include:: synthesizer_sherpa.readme5.inc
+    :parser: myst_parser.sphinx_
+
+Configuration
+-------------
+
+Default node arguments, as defined in the node ``config.toml`` file. Any of
+them can be overridden in the node ``configuration`` of a pipeline.
+
+.. literalinclude:: ../../../../juturna_nodes/src/juturna/nodes/_synthesizer_sherpa/config.toml
+    :language: toml
+
+Reference
+---------
+
+.. autoclass:: juturna.nodes._synthesizer_sherpa.synthesizer_sherpa.SynthesizerSherpa
+    :no-index:

@@ -1,0 +1,49 @@
+.. _node-notifier-mongo:
+
+``NotifierMongo``
+=================
+
+:bdg-primary:`sink` :bdg-secondary-line:`extra: notifier-mongo`
+
+Transmit messages to a Mongo endpoint.
+
+:Node type: ``NotifierMongo``
+:Input: ``ObjectPayload``
+:Output: --
+:Extra: ``notifier-mongo``
+
+.. code-block:: console
+
+    $ pip install "juturna-nodes[notifier-mongo]"
+
+License
+-------
+
+.. include:: notifier_mongo.readme0.inc
+    :parser: myst_parser.sphinx_
+
+Configuration
+-------------
+
+Default node arguments, as defined in the node ``config.toml`` file. Any of
+them can be overridden in the node ``configuration`` of a pipeline.
+
+.. literalinclude:: ../../../../juturna_nodes/src/juturna/nodes/_notifier_mongo/config.toml
+    :language: toml
+
+Pipeline usage
+--------------
+
+.. code-block:: json
+
+    {
+      "name": "notifier_mongo",
+      "type": "NotifierMongo",
+      "configuration": {}
+    }
+
+Reference
+---------
+
+.. autoclass:: juturna.nodes._notifier_mongo.notifier_mongo.NotifierMongo
+    :no-index:

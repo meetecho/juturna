@@ -1,0 +1,38 @@
+/* version menu and older-version notice (docs/build_site.py) */
+.jt-versions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0 var(--sidebar-item-spacing-horizontal, 1rem) 0.75rem;
+    font-size: var(--sidebar-item-font-size, 0.9rem);
+    color: var(--color-sidebar-caption-text, inherit);
+}
+
+.jt-versions label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.jt-versions select {
+    font: inherit;
+    color: var(--color-foreground-primary, inherit);
+    background: var(--color-background-primary, transparent);
+    border: 1px solid var(--color-background-border, currentColor);
+    border-radius: 0.2rem;
+    padding: 0.1rem 0.3rem;
+}
+
+.jt-old-version {
+    padding: 0.6rem 1rem;
+    text-align: center;
+    background: #fdf3e0;
+    color: #0f1d26;
+    border-bottom: 1px solid #e2c48a;
+}
+
+.jt-old-version a {
+    color: #1a6dad;
+    font-weight: 600;
+}

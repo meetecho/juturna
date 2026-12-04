@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head><script src="../../coi-serviceworker.js"></script>
+<meta charset="utf-8">
+<title>Noise suppression in the browser · Juturna</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Removes background noise from microphone speech with the DeepFilterNet3 model running in the browser tab; the audio never leaves your device.">
+<meta property="og:title" content="Noise suppression in the browser · Juturna">
+<meta property="og:description" content="Removes background noise from microphone speech with the DeepFilterNet3 model running in the browser tab; the audio never leaves your device.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://meetecho.github.io/juturna/demos/examples/noise-suppression/index.html">
+<link rel="stylesheet" href="../demo.css">
+</head>
+<body>
+<header class="brand"><div class="wrap">
+  <a class="logo" href="../../index.html"><picture><source srcset="../img/juturna-logo-dark.png" media="(prefers-color-scheme: dark)"><img src="../img/juturna-logo.png" alt="Juturna" width="45" height="40"></picture> demos</a>
+  <a class="back" href="../../index.html">← All demos</a>
+</div></header>
+<main class="wrap">
+  <h1>Noise suppression</h1>
+
+  <div class="panel">
+    <h2>Settings</h2>
+    <form id="settings">
+      <div class="row">
+        <label><span>max threads <span title="onnxruntime-web's WASM pool for denoise_dfn. Empty = auto (min(4, cores/2)).">ⓘ</span></span>
+          <input id="max-threads" type="number" min="1" max="16" step="1" placeholder="auto" style="width:5em">
+        </label>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Session</h2>
+    <div class="actions">
+      <button id="start" class="btn primary">Start</button>
+      <button id="stop" class="btn" disabled>Stop</button>
+      <label class="inline"><input type="checkbox" id="monitor"> hear the cleaned audio live (use headphones)</label>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Recording</h2>
+    <div class="actions">
+      <button id="rec" class="btn" disabled>Record</button>
+      <button id="rec-stop" class="btn" disabled>Stop recording</button>
+      <button id="play-raw" class="btn" disabled>Play original</button>
+      <button id="play-clean" class="btn" disabled>Play cleaned</button>
+      <span id="rec-info" class="info"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Reprocess (a new attenuation, on the original recording)</h2>
+    <div class="actions">
+      <label>attenuation (dB)
+        <input id="reproc-attenuation" type="number" min="0" max="100" step="1" value="100" style="width:5em">
+      </label>
+      <button id="reprocess" class="btn" disabled>Reprocess</button>
+      <button id="play-reprocessed" class="btn" disabled>Play reprocessed</button>
+      <span id="reproc-info" class="info"></span>
+    </div>
+  </div>
+
+  <table>
+    <tr><th>input level (dBFS)</th><td id="in-db">-</td><th>output level (dBFS)</th><td id="out-db">-</td></tr>
+    <tr><th>latency (mic  > page, ms)</th><td id="lat">-</td><th>denoise (ms / message)</th><td id="ms">-</td></tr>
+    <tr><th>local SNR (dB, model)</th><td id="lsnr">-</td><th>blocks in / out</th><td id="count">0 / 0</td></tr>
+  </table>
+  <pre id="log"></pre>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <p>Built with Juturna. <a href="https://meetecho.github.io/juturna/index.html#quick-start">Start with the quick start</a></p>
+  <p>Need this in production? <a href="https://meetecho.github.io/juturna/work_with_meetecho.html">Work with Meetecho</a></p>
+</div></footer>
+<script type="module">
+import { Juturna } from '../../src/juturna.js';
+import { withTelemetry, showTelemetry } from '../telemetry.js';
+
+// ?synthetic=1: a voice-like tone with steady noise instead of the microphone
+// (to try the page where there is none). ?attenuation=12: let some noise through.
+const query = new URLSearchParams(location.search);
+const SYNTHETIC = query.has('synthetic');
+const SR = 48000;
+const $ = (id) => document.getElementById(id);
+const log = (m) => { $('log').textContent += m + '\n'; };
+const url = (path) => new URL(path, location.href).href;
+const db = (rms) => (rms > 1e-6 ? (20 * Math.log10(rms)).toFixed(1) : '-inf');
+const rms = (a) => { let s = 0; for (const v of a) s += v * v; return Math.sqrt(s / a.length); };
+const median = (a) => { if (!a.length) return '-'; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1].toFixed(1); };
+
+if (query.has('maxThreads')) $('max-threads').value = query.get('maxThreads');
+
+function setControlsDisabled(disabled) {
+  for (const el of $('settings').elements) el.disabled = disabled;
+}
+
+// attenuation_db can't change on a running node (see below), hence a
+// function instead of one fixed config object.
+function buildConfig(attenuationDb) {
+  const maxThreadsRaw = $('max-threads').value;
+  const maxThreads = maxThreadsRaw !== '' ? Number(maxThreadsRaw) : null;
+
+  return { pipeline: { name: 'denoise', id: 'denoise-1', folder: '/tmp/juturna/denoise', transport: 'browser',
+    nodes: [
+      { name: 'in', type: 'BrowserInput', configuration: {} },
+      { name: 'dn', type: 'extensions.nodes.DenoiseDFN',
+        configuration: { ort_url: url('../../vendor/denoise_dfn/ort/ort.wasm.min.mjs'), wasm_path: url('../../vendor/denoise_dfn/ort/'),
+                         model_url: url('../../vendor/denoise_dfn/dfn3.onnx'), attenuation_db: attenuationDb, max_threads: maxThreads } },
+      { name: 'out', type: 'BrowserOutput', configuration: {} },
+    ],
+    links: [{ from: 'in', to: 'dn' }, { from: 'dn', to: 'out' }] } };
+}
+
+let ctx, jt, pipe, capture, stream, source;
+let recording = false, rawChunks = [], cleanChunks = [], reprocessedChunks = [];
+let blocksIn = 0, blocksOut = 0, nextPlay = 0;
+const lat = [], ms = [];
+let playing = null;
+
+function synthetic(context) {
+  const seconds = 4, n = SR * seconds, buffer = context.createBuffer(1, n, SR), data = buffer.getChannelData(0);
+  for (let i = 0; i < n; i++) {
+    const t = i / SR, envelope = Math.max(0, Math.sin(2 * Math.PI * 2.5 * t));
+    let voice = 0;
+    for (let h = 1; h <= 8; h++) voice += Math.sin(2 * Math.PI * 140 * h * t) / h;
+    data[i] = 0.12 * envelope * voice + (Math.random() * 2 - 1) * 0.05;
+  }
+  const node = context.createBufferSource();
+  node.buffer = buffer; node.loop = true; node.start();
+  return node;
+}
+
+// cleaned blocks come out at the pace of the pipeline: queue them a little
+// ahead of the clock so that the jitter is not heard
+function monitor(samples) {
+  const buffer = ctx.createBuffer(1, samples.length, SR);
+  buffer.copyToChannel(samples, 0);
+  const node = ctx.createBufferSource();
+  node.buffer = buffer; node.connect(ctx.destination);
+  if (nextPlay < ctx.currentTime) nextPlay = ctx.currentTime + 0.06;
+  node.start(nextPlay);
+  nextPlay += samples.length / SR;
+}
+
+function onCleaned(message) {
+  const audio = message.payload.audio;
+  blocksOut += audio.length / 480;
+  lat.push((ctx.currentTime - message.meta.t) * 1000);
+  ms.push(message.meta.ms_denoise);
+  if (lat.length > 200) { lat.shift(); ms.shift(); }
+  if (recording) cleanChunks.push(audio.slice());
+  if ($('monitor').checked) monitor(audio);
+  $('out-db').textContent = db(rms(audio));
+  $('lsnr').textContent = message.meta.lsnr.toFixed(1);
+}
+
+function onRaw(block) {
+  blocksIn++;
+  if (recording) rawChunks.push(block);
+  if (blocksIn % 10 === 0) $('in-db').textContent = db(rms(block));
+}
+
+setInterval(() => {
+  if (!pipe) return;
+  $('lat').textContent = median(lat); $('ms').textContent = median(ms);
+  $('count').textContent = `${blocksIn} / ${blocksOut}`;
+}, 250);
+
+$('start').onclick = async () => {
+  $('start').disabled = true;
+  setControlsDisabled(true);
+  try {
+    await ctx?.close();      // a previous session's context: play() still needs a live one
+    ctx = new AudioContext({ sampleRate: SR, latencyHint: 'interactive' });
+    await ctx.audioWorklet.addModule(new URL('./capture-worklet.js', import.meta.url));
+    log('loading Pyodide, Juturna and the model...');
+    jt = await Juturna.create();
+    pipe = await jt.pipeline(withTelemetry(buildConfig(Number(query.get('attenuation') ?? 100))));
+    showTelemetry(pipe);
+    pipe.output('out').on('message', onCleaned);
+    pipe.onError((e) => log('error: ' + e.message));
+    await pipe.start();
+
+    if (SYNTHETIC) source = synthetic(ctx);
+    else {
+      // the browser's own processing off: what is heard is the effect of the model
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      source = ctx.createMediaStreamSource(stream);
+    }
+    capture = new AudioWorkletNode(ctx, 'capture', { numberOfInputs: 1, numberOfOutputs: 1 });
+    capture.port.onmessage = ({ data }) => onRaw(data);
+    const port = pipe.input('in').port();
+    capture.port.postMessage({ pipeline: port }, [port]);
+    const silent = ctx.createGain(); silent.gain.value = 0;      // keeps the worklet pulled by the graph
+    source.connect(capture); capture.connect(silent); silent.connect(ctx.destination);
+
+    log(`running (${SYNTHETIC ? 'synthetic input' : 'microphone'}, ${ctx.sampleRate} Hz)`);
+    $('stop').disabled = false; $('rec').disabled = false;
+  } catch (e) { log('failed: ' + (e && e.message || e)); $('start').disabled = false; setControlsDisabled(false); }
+};
+
+$('stop').onclick = async () => {
+  $('stop').disabled = $('rec').disabled = $('rec-stop').disabled = true;
+  source.disconnect(); capture.disconnect();
+  stream?.getTracks().forEach((t) => t.stop());
+  log('stopping...');
+  await pipe.stop(); await pipe.destroy(); jt.terminate();
+  // ctx stays open: play-raw/play-clean use it, and closing it would leave
+  // them wired to a dead context, unresponsive on click
+  pipe = null; log('stopped'); $('start').disabled = false; setControlsDisabled(false);
+};
+
+$('rec').onclick = () => {
+  rawChunks = []; cleanChunks = []; recording = true;
+  $('rec').disabled = true; $('rec-stop').disabled = false; $('play-raw').disabled = $('play-clean').disabled = true;
+  $('rec-info').textContent = 'recording...';
+};
+
+$('rec-stop').onclick = async () => {
+  recording = false;
+  $('rec-stop').disabled = true;
+  await new Promise((r) => setTimeout(r, 300));       // what the pipeline still holds
+  const seconds = (chunks) => (chunks.reduce((s, c) => s + c.length, 0) / SR).toFixed(2);
+  $('rec-info').textContent = `original ${seconds(rawChunks)} s, cleaned ${seconds(cleanChunks)} s`;
+  $('rec').disabled = false; $('play-raw').disabled = $('play-clean').disabled = false;
+  $('reprocess').disabled = rawChunks.length === 0;
+};
+
+function play(chunks) {
+  playing?.stop();
+  const samples = new Float32Array(chunks.reduce((s, c) => s + c.length, 0));
+  let at = 0; for (const c of chunks) { samples.set(c, at); at += c.length; }
+  const buffer = ctx.createBuffer(1, samples.length, SR);
+  buffer.copyToChannel(samples, 0);
+  playing = ctx.createBufferSource();
+  playing.buffer = buffer; playing.connect(ctx.destination); playing.start();
+}
+$('play-raw').onclick = () => play(rawChunks);
+$('play-clean').onclick = () => play(cleanChunks);
+$('play-reprocessed').onclick = () => play(reprocessedChunks);
+
+// attenuation_db is baked into denoise_dfn's model state at warmup(), so
+// changing it needs a new node instance: a disposable pipeline/Worker
+// per attempt, fed the already-recorded raw audio.
+$('reprocess').onclick = async () => {
+  if (!rawChunks.length) return;
+
+  $('reprocess').disabled = true;
+  $('reproc-info').textContent = 'reprocessing...';
+  const attenuationDb = Number($('reproc-attenuation').value) || 100;
+
+  const jt2 = await Juturna.create();
+  const pipe2 = await jt2.pipeline(buildConfig(attenuationDb));
+  reprocessedChunks = [];
+  pipe2.onError((e) => log('reprocess error: ' + e.message));
+  pipe2.output('out').on('message', (m) => reprocessedChunks.push(m.payload.audio.slice()));
+  const input2 = pipe2.input('in');
+  await pipe2.start();
+
+  let at = 0;
+  for (const chunk of rawChunks) {
+    const start = at / SR;
+    at += chunk.length;
+    input2.feed({ kind: 'audio', payload: { audio: chunk.slice(), sampling_rate: SR, channels: 1, start, end: at / SR } });
+  }
+  await new Promise((r) => setTimeout(r, 300));       // what the pipeline still holds
+
+  await pipe2.stop(); await pipe2.destroy(); jt2.terminate();
+  const seconds = (chunks) => (chunks.reduce((s, c) => s + c.length, 0) / SR).toFixed(2);
+  $('reproc-info').textContent = `attenuation ${attenuationDb} dB, ${seconds(reprocessedChunks)} s`;
+  $('reprocess').disabled = false;
+  $('play-reprocessed').disabled = false;
+};
+
+window.__demo = { get state() { return { blocksIn, blocksOut, lat: median(lat), ms: median(ms), raw: rawChunks.length, clean: cleanChunks.length, reprocessed: reprocessedChunks.length, playing: !!playing }; } };
+</script>
+</body></html>

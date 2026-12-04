@@ -1,0 +1,863 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Build a voice assistant" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://meetecho.github.io/juturna/examples/voice_assistant.html" />
+<meta property="og:site_name" content="Juturna" />
+<meta property="og:description" content="This example builds a small assistant you talk to: press Enter, ask a question in English, press Enter again, and it answers with a synthetic voice. Figure 1. The pipeline of this example: the ques..." />
+<meta property="og:image" content="https://meetecho.github.io/juturna/_static/img/juturna_og.png" />
+<meta property="og:image:alt" content="Juturna logo" />
+<meta name="description" content="This example builds a small assistant you talk to: press Enter, ask a question in English, press Enter again, and it answers with a synthetic voice. Figure 1. The pipeline of this example: the ques..." />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Detect objects in a video" href="video_detection.html"><link rel="prev" title="Examples" href="index.html">
+        <link rel="prefetch" href="../_static/img/juturna_logo.png" as="image">
+        <link rel="prefetch" href="../_static/img/juturna_logo_dark.png" as="image">
+
+    <link rel="shortcut icon" href="../_static/juturna_favicon.png"><!-- Generated with Sphinx 8.2.3 and Furo 2025.12.19 -->
+    
+        <title>Build a voice assistant - Juturna</title>
+      
+  <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=4b37ca8d" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-new-tab-link.css?v=d87cb1ac" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/meetecho_style.css?v=5c222253" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #0a1f2c;
+  --color-code-foreground: #e4edf3;
+  --font-stack: "Ubuntu derivative Juturna", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-stack--monospace: "Ubuntu Mono derivative Juturna", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-stack--headings: "Ubuntu derivative Juturna", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-foreground-primary: #0f1d26;
+  --color-foreground-secondary: #4b5d6b;
+  --color-foreground-muted: #4b5d6b;
+  --color-foreground-border: #7d8f9d;
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f5f8fb;
+  --color-background-hover: #eef6fd;
+  --color-background-hover--transparent: #eef6fd00;
+  --color-background-border: #e2e9ef;
+  --color-background-item: #cdd8e1;
+  --color-brand-primary: #1a6dad;
+  --color-brand-content: #1a6dad;
+  --color-brand-visited: #1a6dad;
+  --color-highlighted-background: #eef6fd;
+  --color-highlight-on-target: #fdf3e0;
+  --color-sidebar-link-text--top-level: #4b5d6b;
+  --color-sidebar-link-text: #4b5d6b;
+  --color-sidebar-caption-text: #4b5d6b;
+  --color-card-border: #e2e9ef;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #10293b;
+  --color-code-foreground: #e4edf3;
+  --color-foreground-primary: #e4edf3;
+  --color-foreground-secondary: #a9bccb;
+  --color-foreground-muted: #a9bccb;
+  --color-foreground-border: #5f7a8d;
+  --color-background-primary: #08161f;
+  --color-background-secondary: #0c1e2a;
+  --color-background-hover: #0f2433;
+  --color-background-hover--transparent: #0f243300;
+  --color-background-border: #1f3a4d;
+  --color-background-item: #1f3a4d;
+  --color-brand-primary: #6cb6f0;
+  --color-brand-content: #6cb6f0;
+  --color-brand-visited: #6cb6f0;
+  --color-highlighted-background: #0f2433;
+  --color-highlight-on-target: #0f2433;
+  --color-card-background: #0f2433;
+  --color-card-border: #1f3a4d;
+  --color-admonition-background: transparent;
+  --color-sidebar-link-text--top-level: #a9bccb;
+  --color-sidebar-link-text: #a9bccb;
+  --color-sidebar-caption-text: #a9bccb;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #10293b;
+  --color-code-foreground: #e4edf3;
+  --color-foreground-primary: #e4edf3;
+  --color-foreground-secondary: #a9bccb;
+  --color-foreground-muted: #a9bccb;
+  --color-foreground-border: #5f7a8d;
+  --color-background-primary: #08161f;
+  --color-background-secondary: #0c1e2a;
+  --color-background-hover: #0f2433;
+  --color-background-hover--transparent: #0f243300;
+  --color-background-border: #1f3a4d;
+  --color-background-item: #1f3a4d;
+  --color-brand-primary: #6cb6f0;
+  --color-brand-content: #6cb6f0;
+  --color-brand-visited: #6cb6f0;
+  --color-highlighted-background: #0f2433;
+  --color-highlight-on-target: #0f2433;
+  --color-card-background: #0f2433;
+  --color-card-border: #1f3a4d;
+  --color-admonition-background: transparent;
+  --color-sidebar-link-text--top-level: #a9bccb;
+  --color-sidebar-link-text: #a9bccb;
+  --color-sidebar-caption-text: #a9bccb;
+  
+      }
+    }
+  }
+</style>
+  <script defer src="../../_static/js/jt_versions.js" data-root="../"></script><link rel="canonical" href="https://meetecho.github.io/juturna/examples/voice_assistant.html" />
+</head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">Juturna</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../_static/img/juturna_logo.png" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../_static/img/juturna_logo_dark.png" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../index.html">Home</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/first_pipeline.html">Write your first nodes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/migrate_from_2.html">Upgrade from Juturna 2.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="index.html">Examples</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Build a voice assistant</a></li>
+<li class="toctree-l1"><a class="reference internal" href="video_detection.html">Detect objects in a video</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../explain/rationale.html">Why Juturna</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explain/entities_overview.html">Entities overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explain/pipelines.html">Pipelines</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explain/nodes.html">Nodes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explain/messages.html">Messages and payloads</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explain/transports.html">Transports</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explain/remote.html">Remote components</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Deploy</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/choose_where_it_runs.html">Choose where it runs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/serve_pipelines.html">Run pipelines behind an HTTP service</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/remotise_node.html">Run a node on another machine</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/docker.html">Build a Docker image</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/create_pipelines.html">Write, check and run a pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/environment.html">Use environment variables in a configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/observe.html">Observe a pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Nodes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../catalog/nodes/overview.html">Overview</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../catalog/nodes/sources.html">Sources</a><input aria-label="Toggle navigation of Sources" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/audio_file.html"><code class="docutils literal notranslate"><span class="pre">AudioFile</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/audio_rtp.html"><code class="docutils literal notranslate"><span class="pre">AudioRtp</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/video_rtp.html"><code class="docutils literal notranslate"><span class="pre">VideoRtp</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/file_watcher.html"><code class="docutils literal notranslate"><span class="pre">FileWatcher</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/json_http.html"><code class="docutils literal notranslate"><span class="pre">JsonHTTP</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/json_websocket.html"><code class="docutils literal notranslate"><span class="pre">JsonWebsocket</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/browser_input.html"><code class="docutils literal notranslate"><span class="pre">BrowserInput</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../catalog/nodes/processing.html">Processing</a><input aria-label="Toggle navigation of Processing" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/vad_silero.html"><code class="docutils literal notranslate"><span class="pre">VadSilero</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/transcriber_whisper.html"><code class="docutils literal notranslate"><span class="pre">TranscriberWhisper</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/transcriber_kroko.html"><code class="docutils literal notranslate"><span class="pre">TranscriberKroko</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/detector_yolo.html"><code class="docutils literal notranslate"><span class="pre">DetectorYolo</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/passthrough_identity.html"><code class="docutils literal notranslate"><span class="pre">PassthroughIdentity</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/warp.html"><code class="docutils literal notranslate"><span class="pre">Warp</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../catalog/nodes/sinks.html">Sinks</a><input aria-label="Toggle navigation of Sinks" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/notifier_http.html"><code class="docutils literal notranslate"><span class="pre">NotifierHTTP</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/notifier_mongo.html"><code class="docutils literal notranslate"><span class="pre">NotifierMongo</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/notifier_udp.html"><code class="docutils literal notranslate"><span class="pre">NotifierUDP</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/notifier_console.html"><code class="docutils literal notranslate"><span class="pre">NotifierConsole</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/browser_output.html"><code class="docutils literal notranslate"><span class="pre">BrowserOutput</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/create_nodes.html">Write and package a node</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../catalog/contribute/new_node.html">Contribute a node to juturna-nodes</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">In the browser</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../browser/index.html">juturna-browser</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../browser/guide.html">Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../browser/write-a-node.html">Write a browser node</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../browser/how-it-works.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../browser/demos.html">Demos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../browser/api.html">API reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../browser/development.html">Development</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/configuration.html">Pipeline configuration file</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">Command line tools</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/http_api.html">HTTP API of the pipeline service</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/constants.html">Constants and environment variables</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../apis/explore.html">Python API</a><input aria-label="Toggle navigation of Python API" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../apis/juturna.html">juturna package</a><input aria-label="Toggle navigation of juturna package" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../apis/juturna.components.html">juturna.components package</a><input aria-label="Toggle navigation of juturna.components package" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.components.exceptions.html">juturna.components.exceptions package</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../apis/juturna.meta.html">juturna.meta package</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apis/juturna.names.html">juturna.names package</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apis/juturna.payloads.html">juturna.payloads package</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../apis/juturna.telemetry.html">juturna.telemetry package</a><input aria-label="Toggle navigation of juturna.telemetry package" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.telemetry.browser.html">juturna.telemetry.browser package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.telemetry.csv.html">juturna.telemetry.csv package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.telemetry.memory.html">juturna.telemetry.memory package</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../apis/juturna.transport.html">juturna.transport package</a><input aria-label="Toggle navigation of juturna.transport package" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.transport.browser.html">juturna.transport.browser package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.transport.threads.html">juturna.transport.threads package</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../apis/juturna.utils.html">juturna.utils package</a><input aria-label="Toggle navigation of juturna.utils package" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.utils.jt_utils.html">juturna.utils.jt_utils package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.utils.log_utils.html">juturna.utils.log_utils package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.utils.net_utils.html">juturna.utils.net_utils package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.utils.proc_utils.html">juturna.utils.proc_utils package</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Work with Meetecho</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../work_with_meetecho.html">Work with Meetecho</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/examples/voice_assistant.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="build-a-voice-assistant">
+<h1>Build a voice assistant<a class="headerlink" href="#build-a-voice-assistant" title="Link to this heading">¶</a></h1>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A minimal example: no GPU, small models, not tuned for quality or latency.
+For production, <a class="reference internal" href="../work_with_meetecho.html"><span class="doc">work with Meetecho</span></a>.</p>
+</div>
+<p>This example builds a small assistant you talk to: press Enter, ask a question
+in English, press Enter again, and it answers with a synthetic voice.</p>
+<div class="jt-figure docutils container">
+<svg class="jt-wide" viewBox="0 0 860 272" role="img" aria-label="The voice assistant pipeline: MicSource records the question, TranscriberSherpa turns it into text, PrompterOllama asks a language model served by Ollama, SynthesizerSherpa speaks the answer and SpeakerSink plays it. The transcription and the answer also go to NotifierConsole, which prints them on the terminal.">
+<defs><marker id="voice_assistant_pipeline-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker><marker id="voice_assistant_pipeline-aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah acc" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<rect class="bx grp" x="4" y="10" width="852" height="252" rx="14"/><text class="t lab" x="20" y="34">PIPELINE.JSON</text>
+<rect class="bx" x="20" y="52" width="154" height="80" rx="12"/>
+<text class="t" x="97.0" y="77.0" text-anchor="middle">microphone</text>
+<text class="t m" x="97.0" y="97.0" text-anchor="middle">MicSource</text>
+<text class="t s" x="97.0" y="117.0" text-anchor="middle">between two Enter</text>
+<rect class="bx core" x="186" y="52" width="154" height="80" rx="12"/>
+<text class="t" x="263.0" y="77.0" text-anchor="middle">stt</text>
+<text class="t m" x="263.0" y="97.0" text-anchor="middle">TranscriberSherpa</text>
+<text class="t s" x="263.0" y="117.0" text-anchor="middle">speech to text</text>
+<path class="ln acc" d="M176 92 H 184" marker-end="url(#voice_assistant_pipeline-aha)"/>
+<rect class="bx core" x="352" y="52" width="154" height="80" rx="12"/>
+<text class="t" x="429.0" y="77.0" text-anchor="middle">llm</text>
+<text class="t m" x="429.0" y="97.0" text-anchor="middle">PrompterOllama</text>
+<text class="t s" x="429.0" y="117.0" text-anchor="middle">model on Ollama</text>
+<path class="ln acc" d="M342 92 H 350" marker-end="url(#voice_assistant_pipeline-aha)"/>
+<rect class="bx core" x="518" y="52" width="154" height="80" rx="12"/>
+<text class="t" x="595.0" y="77.0" text-anchor="middle">tts</text>
+<text class="t m" x="595.0" y="97.0" text-anchor="middle">SynthesizerSherpa</text>
+<text class="t s" x="595.0" y="117.0" text-anchor="middle">text to speech</text>
+<path class="ln acc" d="M508 92 H 516" marker-end="url(#voice_assistant_pipeline-aha)"/>
+<rect class="bx" x="684" y="52" width="154" height="80" rx="12"/>
+<text class="t" x="761.0" y="77.0" text-anchor="middle">speaker</text>
+<text class="t m" x="761.0" y="97.0" text-anchor="middle">SpeakerSink</text>
+<text class="t s" x="761.0" y="117.0" text-anchor="middle">plays the answer</text>
+<path class="ln acc" d="M674 92 H 682" marker-end="url(#voice_assistant_pipeline-aha)"/>
+<rect class="bx" x="226" y="166" width="240" height="80" rx="12"/>
+<text class="t" x="346.0" y="191.0" text-anchor="middle">console</text>
+<text class="t m" x="346.0" y="211.0" text-anchor="middle">NotifierConsole</text>
+<text class="t s" x="346.0" y="231.0" text-anchor="middle">question and answer</text>
+<path class="ln" d="M263 134 V 164" marker-end="url(#voice_assistant_pipeline-ah)"/>
+<path class="ln" d="M429 134 V 164" marker-end="url(#voice_assistant_pipeline-ah)"/>
+</svg>
+<svg class="jt-narrow" viewBox="0 0 360 564" role="img" aria-label="The voice assistant pipeline: MicSource records the question, TranscriberSherpa turns it into text, PrompterOllama asks a language model served by Ollama, SynthesizerSherpa speaks the answer and SpeakerSink plays it. The transcription and the answer also go to NotifierConsole, which prints them on the terminal.">
+<defs><marker id="voice_assistant_pipeline_narrow-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker><marker id="voice_assistant_pipeline_narrow-aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah acc" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<rect class="bx grp" x="4" y="10" width="352" height="554" rx="14"/><text class="t lab" x="20" y="34">PIPELINE.JSON</text>
+<rect class="bx" x="20" y="52" width="220" height="80" rx="12"/>
+<text class="t" x="130.0" y="77.0" text-anchor="middle">microphone</text>
+<text class="t m" x="130.0" y="97.0" text-anchor="middle">MicSource</text>
+<text class="t s" x="130.0" y="117.0" text-anchor="middle">between two Enter</text>
+<path class="ln acc" d="M130 134 V 154" marker-end="url(#voice_assistant_pipeline_narrow-aha)"/>
+<rect class="bx core" x="20" y="156" width="220" height="80" rx="12"/>
+<text class="t" x="130.0" y="181.0" text-anchor="middle">stt</text>
+<text class="t m" x="130.0" y="201.0" text-anchor="middle">TranscriberSherpa</text>
+<text class="t s" x="130.0" y="221.0" text-anchor="middle">speech to text</text>
+<path class="ln acc" d="M130 238 V 258" marker-end="url(#voice_assistant_pipeline_narrow-aha)"/>
+<rect class="bx core" x="20" y="260" width="220" height="80" rx="12"/>
+<text class="t" x="130.0" y="285.0" text-anchor="middle">llm</text>
+<text class="t m" x="130.0" y="305.0" text-anchor="middle">PrompterOllama</text>
+<text class="t s" x="130.0" y="325.0" text-anchor="middle">model on Ollama</text>
+<path class="ln acc" d="M130 342 V 362" marker-end="url(#voice_assistant_pipeline_narrow-aha)"/>
+<rect class="bx core" x="20" y="364" width="220" height="80" rx="12"/>
+<text class="t" x="130.0" y="389.0" text-anchor="middle">tts</text>
+<text class="t m" x="130.0" y="409.0" text-anchor="middle">SynthesizerSherpa</text>
+<text class="t s" x="130.0" y="429.0" text-anchor="middle">text to speech</text>
+<path class="ln acc" d="M130 446 V 466" marker-end="url(#voice_assistant_pipeline_narrow-aha)"/>
+<rect class="bx" x="20" y="468" width="220" height="80" rx="12"/>
+<text class="t" x="130.0" y="493.0" text-anchor="middle">speaker</text>
+<text class="t m" x="130.0" y="513.0" text-anchor="middle">SpeakerSink</text>
+<text class="t s" x="130.0" y="533.0" text-anchor="middle">plays the answer</text>
+<rect class="bx" x="256" y="176" width="92" height="144" rx="12"/>
+<text class="t" x="302" y="253.0" text-anchor="middle">console</text>
+<path class="ln" d="M242 196 H 254" marker-end="url(#voice_assistant_pipeline_narrow-ah)"/>
+<path class="ln" d="M242 300 H 254" marker-end="url(#voice_assistant_pipeline_narrow-ah)"/>
+</svg>
+<p><strong>Figure 1.</strong> The pipeline of this example: the question goes from the microphone to the speaker, and the console prints both the question and the answer.</p>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">MicSource</span></code> records from the microphone, between two presses of Enter;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TranscriberSherpa</span></code> turns the question into text;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PrompterOllama</span></code> asks a language model served by Ollama;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SynthesizerSherpa</span></code> speaks the answer;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SpeakerSink</span></code> plays it;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">NotifierConsole</span></code> prints the question and the answer on the terminal.</p></li>
+</ul>
+<p>Everything runs on the CPU, without PyTorch. Once the models are downloaded,
+nothing leaves the machine: speech recognition, the language model and the
+voice all run locally.</p>
+<section id="limits">
+<h2>Limits<a class="headerlink" href="#limits" title="Link to this heading">¶</a></h2>
+<p>The demo shows what the pipeline can do, not how well:</p>
+<ul class="simple">
+<li><p>it needs a microphone and a speaker on the machine that runs the pipeline:
+it does not work over SSH or on a server without audio;</p></li>
+<li><p>push-to-talk does not work on Windows, as it waits for Enter with
+<code class="docutils literal notranslate"><span class="pre">select</span></code> on the standard input;</p></li>
+<li><p>the transcriber mishears homophones (“too” for “two”, “for” for “four”),
+and a wrong question gets a wrong answer;</p></li>
+<li><p>a small language model gets facts wrong;</p></li>
+<li><p>the voice skips the words missing from its pronunciation lexicon, which
+leaves out most names, and the lexicon has no digits, so “100” is not
+spoken at all: asking the model for numbers in words helps, but does not
+solve it.</p></li>
+</ul>
+</section>
+<section id="install">
+<h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp gp-VirtualEnv">(.venv)</span> <span class="gp">$ </span>pip<span class="w"> </span>install<span class="w"> </span>juturna<span class="w"> </span><span class="s2">"juturna-nodes[mic-source,transcriber-sherpa,synthesizer-sherpa,speaker-sink]"</span>
+</pre></div>
+</div>
+<p>The sherpa nodes bring sherpa-onnx, for speech recognition and synthesis,
+and the microphone and speaker nodes bring sounddevice. On Linux,
+sounddevice also needs PortAudio from the system:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>libportaudio2
+</pre></div>
+</div>
+<p>The language model is served by <a class="reference external" href="https://ollama.com" rel="noreferrer" target="_blank">Ollama<svg version="1.1" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" style="display: inline-block; margin-left: 0.125em; vertical-align: -0.125em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;"><path d="M15 3h6v6m-11 5L21 3m-3 10v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></a>. Install it,
+then pull the model of the example:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>ollama<span class="w"> </span>pull<span class="w"> </span>qwen2.5:1.5b
+</pre></div>
+</div>
+<p>The Ollama server must be running when the pipeline starts: the desktop app
+and the Linux service start it; if it is not running, run <code class="docutils literal notranslate"><span class="pre">ollama</span> <span class="pre">serve</span></code>
+in a terminal of its own.
+<code class="docutils literal notranslate"><span class="pre">PrompterOllama</span></code> loads the model on warmup, so without the server the
+pipeline does not start.</p>
+</section>
+<section id="models">
+<h2>Models<a class="headerlink" href="#models" title="Link to this heading">¶</a></h2>
+<p>The speech models need no setup: on the first run, <code class="docutils literal notranslate"><span class="pre">TranscriberSherpa</span></code> and
+<code class="docutils literal notranslate"><span class="pre">SynthesizerSherpa</span></code> download them, about 107 MB in all, into
+<code class="docutils literal notranslate"><span class="pre">~/.cache/juturna/models/</span></code> (or under <code class="docutils literal notranslate"><span class="pre">$XDG_CACHE_HOME</span></code>). The two models
+come from Hugging Face at a pinned revision, the lexicon from a sherpa-onnx
+release; every download is checked against its size and SHA-256, and later
+runs reuse the files already there.</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Model</p></th>
+<th class="head"><p>Used by</p></th>
+<th class="head"><p>Size</p></th>
+<th class="head"><p>License</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>English streaming zipformer</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">TranscriberSherpa</span></code></p></td>
+<td><p>73 MB</p></td>
+<td><p>Apache-2.0</p></td>
+</tr>
+<tr class="row-odd"><td><p>Kitten nano int8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SynthesizerSherpa</span></code></p></td>
+<td><p>28 MB</p></td>
+<td><p>Apache-2.0</p></td>
+</tr>
+<tr class="row-even"><td><p>Pronunciation lexicon <code class="docutils literal notranslate"><span class="pre">lexicon-en-us.txt</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SynthesizerSherpa</span></code></p></td>
+<td><p>6.3 MB</p></td>
+<td><p>Not stated upstream, see below</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">qwen2.5:1.5b</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PrompterOllama</span></code></p></td>
+<td><p>986 MB</p></td>
+<td><p>Apache-2.0</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The lexicon needs a word of caution. sherpa-onnx publishes it without a
+license. Its header lists CMUdict (BSD) and <code class="docutils literal notranslate"><span class="pre">en_list</span></code>, the English word
+list of espeak-ng (GPL-3.0), among its sources: the prudent reading is to
+treat it as GPL-3.0 if you redistribute it. The node downloads it on your machine, and
+Juturna does not ship it.</p>
+<p>To use models you already have, point the <code class="docutils literal notranslate"><span class="pre">model_dir</span></code> argument of the two
+sherpa nodes to their folders, and <code class="docutils literal notranslate"><span class="pre">lexicon</span></code> to the lexicon file.</p>
+</section>
+<section id="write-the-configuration">
+<h2>Write the configuration<a class="headerlink" href="#write-the-configuration" title="Link to this heading">¶</a></h2>
+<p>Save this as <code class="docutils literal notranslate"><span class="pre">pipeline.json</span></code>:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"3.0.0"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"pipeline"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"voice_assistant"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"voice_assistant_01"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"folder"</span><span class="p">:</span><span class="w"> </span><span class="s2">"./run"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"nodes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"question"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MicSource"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"configuration"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"push_to_talk"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stt"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TranscriberSherpa"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"configuration"</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"llm"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PrompterOllama"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"configuration"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"model_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"qwen2.5:1.5b"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tts"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SynthesizerSherpa"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"configuration"</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"answer"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SpeakerSink"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"configuration"</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"console"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"NotifierConsole"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"configuration"</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"links"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"question"</span><span class="p">,</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stt"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stt"</span><span class="p">,</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"llm"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stt"</span><span class="p">,</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"console"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"llm"</span><span class="p">,</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tts"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"llm"</span><span class="p">,</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"console"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nt">"from"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tts"</span><span class="p">,</span><span class="w"> </span><span class="nt">"to"</span><span class="p">:</span><span class="w"> </span><span class="s2">"answer"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">stt</span></code> and <code class="docutils literal notranslate"><span class="pre">llm</span></code> both send their messages to <code class="docutils literal notranslate"><span class="pre">console</span></code> as well: a node
+can feed any number of others, and each gets the same message without a
+copy. <code class="docutils literal notranslate"><span class="pre">MicSource</span></code> and <code class="docutils literal notranslate"><span class="pre">SpeakerSink</span></code> use the default devices of the
+system; <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">sounddevice</span></code> lists the others, to pick with their
+<code class="docutils literal notranslate"><span class="pre">device</span></code> argument.</p>
+</section>
+<section id="run-it">
+<h2>Run it<a class="headerlink" href="#run-it" title="Link to this heading">¶</a></h2>
+<p>Run the pipeline in a terminal:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp gp-VirtualEnv">(.venv)</span> <span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>juturna<span class="w"> </span>validate<span class="w"> </span>--config<span class="w"> </span>pipeline.json
+<span class="gp gp-VirtualEnv">(.venv)</span> <span class="gp">$ </span>python<span class="w"> </span>-m<span class="w"> </span>juturna<span class="w"> </span>launch<span class="w"> </span>--config<span class="w"> </span>pipeline.json<span class="w"> </span>--auto<span class="w"> </span><span class="se">\</span>
+<span class="w">                                   </span>--timeout<span class="w"> </span><span class="m">120</span><span class="w"> </span>--log-level<span class="w"> </span>WARNING
+<span class="go">[question] press Enter to talk</span>
+<span class="go">[question] listening, press Enter to stop</span>
+<span class="go">[question] stopped, press Enter to talk</span>
+<span class="go">[stt] what is the capital of italy</span>
+<span class="go">[llm] The capital of Italy is Rome.</span>
+</pre></div>
+</div>
+<p>Press Enter, ask your question, press Enter again: the transcribed question
+and the answer appear on the terminal, and the answer plays on the speaker.
+Ask as many questions as you like; after <code class="docutils literal notranslate"><span class="pre">--timeout</span></code> seconds the pipeline
+stops.</p>
+<p><code class="docutils literal notranslate"><span class="pre">--auto</span></code> matters: without it, the launcher itself reads Enter to start and
+stop the pipeline, and the microphone misses the presses meant for it.
+<code class="docutils literal notranslate"><span class="pre">--log-level</span> <span class="pre">WARNING</span></code> keeps the pipeline logs out of the way.</p>
+<p>The microphone only sends audio between the two presses of Enter, so the
+assistant does not hear itself through the speaker. When you stop talking,
+it sends a second of silence, and the transcriber closes the sentence at
+once. You see the final text of each question only, never partial guesses.</p>
+<p><code class="docutils literal notranslate"><span class="pre">PrompterOllama</span></code> transmits the answer one sentence at a time, while the
+model writes it, so the voice starts on the first sentence instead of waiting
+for the whole answer: a long answer comes out as several <code class="docutils literal notranslate"><span class="pre">[llm]</span></code> lines. A
+new question interrupts the answer in progress, but the sentences already
+sent to the voice are still spoken.</p>
+<p><code class="docutils literal notranslate"><span class="pre">PrompterOllama</span></code> and <code class="docutils literal notranslate"><span class="pre">SynthesizerSherpa</span></code> add their own time to the
+<code class="docutils literal notranslate"><span class="pre">timers</span></code> of each message: set <code class="docutils literal notranslate"><span class="pre">&quot;auto_dump&quot;:</span> <span class="pre">true</span></code> on a node to find them
+in the JSON files of its folder. For the latency of every node, turn on
+telemetry (<a class="reference internal" href="../how_to/observe.html"><span class="doc">Observe a pipeline</span></a>).</p>
+</section>
+<section id="choose-a-model">
+<h2>Choose a model<a class="headerlink" href="#choose-a-model" title="Link to this heading">¶</a></h2>
+<p>Any model served by Ollama works: pull it and change <code class="docutils literal notranslate"><span class="pre">model_name</span></code>, nothing
+else in the pipeline changes. Larger models answer more reliably, and take
+longer and more memory for each answer. <code class="docutils literal notranslate"><span class="pre">qwen2.5:1.5b</span></code> is the default of
+<code class="docutils literal notranslate"><span class="pre">PrompterOllama</span></code>. For the smallest model of the table below:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>ollama<span class="w"> </span>pull<span class="w"> </span>qwen2.5:0.5b
+</pre></div>
+</div>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"llm"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PrompterOllama"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"configuration"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"model_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"qwen2.5:0.5b"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">PrompterOllama</span></code> reaches Ollama at <code class="docutils literal notranslate"><span class="pre">endpoint</span></code>, <code class="docutils literal notranslate"><span class="pre">http://localhost:11434</span></code>
+by default. For a server on another machine, set it to the base address of
+that server, such as <code class="docutils literal notranslate"><span class="pre">&quot;endpoint&quot;:</span> <span class="pre">&quot;http://192.168.1.20:11434&quot;</span></code>, without
+the <code class="docutils literal notranslate"><span class="pre">/api/chat</span></code> path: the node adds it.</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">model_name</span></code></p></th>
+<th class="head"><p>Download</p></th>
+<th class="head"><p>License</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">qwen2.5:0.5b</span></code></p></td>
+<td><p>398 MB</p></td>
+<td><p>Apache-2.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gemma3:1b</span></code></p></td>
+<td><p>806 MB</p></td>
+<td><p>Gemma Terms of Use</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">qwen2.5:1.5b</span></code></p></td>
+<td><p>986 MB</p></td>
+<td><p>Apache-2.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">llama3.2:3b</span></code></p></td>
+<td><p>2.0 GB</p></td>
+<td><p>Llama 3.2 Community License</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">qwen2.5:7b</span></code></p></td>
+<td><p>4.7 GB</p></td>
+<td><p>Apache-2.0</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Sizes and licenses are those listed by the Ollama registry. Check the
+license of the model you pick before shipping it in a product.</p>
+<p>Each question is sent on its own: the assistant keeps no memory of the
+conversation. The <code class="docutils literal notranslate"><span class="pre">system_prompt</span></code> argument of <code class="docutils literal notranslate"><span class="pre">PrompterOllama</span></code> sets how
+it answers: by default in one or two short sentences, with numbers written
+as words, because the voice cannot read digits.</p>
+<p>The node pages tell the arguments and the message formats of each node:
+<span class="xref std std-ref">MicSource</span>,
+<span class="xref std std-ref">TranscriberSherpa</span>,
+<span class="xref std std-ref">PrompterOllama</span>,
+<span class="xref std std-ref">SynthesizerSherpa</span>,
+<span class="xref std std-ref">SpeakerSink</span>.</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="video_detection.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Detect objects in a video</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="index.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Examples</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Meetecho
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/meetecho/juturna" aria-label="GitHub">
+                <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 .5a11.5 11.5 0 00-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 015.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0012 .5z"></path>
+                </svg>
+            </a>
+              <a class="muted-link " href="https://www.meetecho.com/en/?utm_source=juturna-docs&utm_medium=docs&utm_campaign=juturna3&amp;utm_content=examples/voice_assistant" aria-label="Meetecho">
+                <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24">
+                    <path fill-rule="evenodd" d="M4.44,15.54 C4.44,15.54 4.44,21.60 4.44,21.60 4.44,21.60 6.42,21.60 6.42,21.60 6.42,21.60 8.40,21.60 8.40,21.60 8.40,21.60 8.42,18.44 8.42,18.44 8.46,15.54 8.47,15.30 8.66,15.34 8.87,15.37 11.22,16.72 11.70,17.08 11.92,17.24 11.99,17.22 12.60,16.80 13.34,16.30 15.17,15.24 15.28,15.24 15.32,15.24 15.36,16.67 15.36,18.42 15.36,18.42 15.36,21.60 15.36,21.60 15.36,21.60 17.34,21.60 17.34,21.60 17.34,21.60 19.32,21.60 19.32,21.60 19.32,21.60 19.32,15.54 19.32,15.54 19.32,15.54 19.32,9.48 19.32,9.48 19.32,9.48 17.34,9.48 17.34,9.48 17.34,9.48 15.36,9.48 15.36,9.48 15.36,9.48 15.36,10.18 15.36,10.18 15.36,10.18 15.36,10.88 15.36,10.88 15.36,10.88 13.63,12.04 13.63,12.04 13.63,12.04 11.92,13.18 11.92,13.18 11.92,13.18 10.16,12.02 10.16,12.02 10.16,12.02 8.41,10.86 8.41,10.86 8.41,10.86 8.40,10.16 8.40,10.16 8.40,10.16 8.40,9.48 8.40,9.48 8.40,9.48 6.42,9.48 6.42,9.48 6.42,9.48 4.44,9.48 4.44,9.48 4.44,9.48 4.44,15.54 4.44,15.54 Z M16.25,2.81 C15.20,3.26 14.52,4.32 14.52,5.46 14.52,6.26 14.71,6.76 15.25,7.38 15.79,7.98 16.45,8.28 17.32,8.28 18.49,8.28 19.45,7.68 19.93,6.66 20.22,6.02 20.23,4.90 19.93,4.26 19.69,3.71 18.98,3.05 18.41,2.81 17.90,2.59 16.74,2.60 16.25,2.81 Z M5.15,2.99 C3.12,4.07 3.11,6.89 5.15,7.94 7.60,9.22 10.25,6.65 9.01,4.21 8.26,2.75 6.59,2.22 5.15,2.99Z"></path>
+                </svg>
+            </a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Build a voice assistant</a><ul>
+<li><a class="reference internal" href="#limits">Limits</a></li>
+<li><a class="reference internal" href="#install">Install</a></li>
+<li><a class="reference internal" href="#models">Models</a></li>
+<li><a class="reference internal" href="#write-the-configuration">Write the configuration</a></li>
+<li><a class="reference internal" href="#run-it">Run it</a></li>
+<li><a class="reference internal" href="#choose-a-model">Choose a model</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=acc74ff5"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script src="../_static/js/jt_hero.js?v=414bbc50"></script>
+    <script src="../_static/js/jt_toc.js?v=bfeeb3f6"></script>
+    </body>
+</html>
