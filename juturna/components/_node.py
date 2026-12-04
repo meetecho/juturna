@@ -212,7 +212,8 @@ class Node[T_Input, T_Output]:
 
             return
 
-        while not self._kill_event.is_set():
+        kill_event = self._kill_event
+        while not kill_event.is_set():
             if self._status == ComponentStatus.STOPPED:
                 return
 
@@ -407,13 +408,13 @@ class Node[T_Input, T_Output]:
         your custom node class, make sure to call the parent method to ensure
         the node is started correctly.
         """
-        self._stop_source_event.clear()
-        self._stop_worker_event.clear()
-        self._kill_event.clear()
-
         if self._worker_thread is None:
+            # Timed-out calls can outlive stop(). Keep their signals set.
+            self._stop_source_event = self._transport.new_event()
+            self._stop_worker_event = stop_worker = self._transport.new_event()
+            self._kill_event = kill_event = self._transport.new_event()
             self._worker_thread = self._transport.spawn(
-                target=self._worker,
+                target=lambda: self._worker(stop_worker, kill_event),
                 name=f'_worker_{self.name}',
                 daemon=True,
             )
@@ -425,8 +426,10 @@ class Node[T_Input, T_Output]:
             return
 
         if self._source_thread is None:
+            stop_source = self._stop_source_event
+            kill_source = self._kill_event
             self._source_thread = self._transport.spawn(
-                target=self._source,
+                target=lambda: self._source(stop_source, kill_source),
                 name=f'_source_{self.name}',
                 daemon=True,
             )
@@ -595,8 +598,10 @@ class Node[T_Input, T_Output]:
         with contextlib.suppress(jt.transport.Full):
             self._queue.put_nowait(_WAKE)
 
-    def _worker(self):
-        while not self._stop_worker_event.is_set():
+    def _worker(
+        self, stop_event: jt.transport.Event, kill_event: jt.transport.Event
+    ):
+        while not stop_event.is_set():
             try:
                 message = self._queue.get(
                     timeout=jt.meta.JUTURNA_THREAD_JOIN_TIMEOUT
@@ -604,12 +609,12 @@ class Node[T_Input, T_Output]:
             except jt.transport.Empty:
                 continue
 
+            if kill_event.is_set():
+                return
+
             self._ingest(message)
 
-        if self._kill_event.is_set():
-            return
-
-        while True:
+        while not kill_event.is_set():
             try:
                 message = self._queue.get_nowait()
             except jt.transport.Empty:
@@ -617,11 +622,13 @@ class Node[T_Input, T_Output]:
 
             self._ingest(message)
 
-    def _source(self):
+    def _source(
+        self, stop_event: jt.transport.Event, kill_event: jt.transport.Event
+    ):
         consecutive_failures = 0
 
-        while not self._stop_source_event.is_set():
-            if self._source_mode == 'pre' and self._stop_source_event.wait(
+        while not stop_event.is_set():
+            if self._source_mode == 'pre' and stop_event.wait(
                 self._source_sleep
             ):
                 return
@@ -638,9 +645,7 @@ class Node[T_Input, T_Output]:
                     exc_info=True,
                 )
 
-                if self._stop_source_event.wait(
-                    self._source_backoff(consecutive_failures)
-                ):
+                if stop_event.wait(self._source_backoff(consecutive_failures)):
                     return
 
                 continue
@@ -651,22 +656,23 @@ class Node[T_Input, T_Output]:
                 consecutive_failures += 1
                 self._reject(message, 'the source function')
 
-                if self._stop_source_event.wait(
-                    self._source_backoff(consecutive_failures)
-                ):
+                if stop_event.wait(self._source_backoff(consecutive_failures)):
                     return
 
                 continue
 
             consecutive_failures = 0
 
-            if self._stop_source_event.is_set():
+            if stop_event.is_set():
                 continue
 
             # a source with nothing to deliver still waits, or a polling
             # source returning None would spin on the CPU
             if self._source_mode == 'post':
-                self._stop_source_event.wait(self._source_sleep)
+                stop_event.wait(self._source_sleep)
+
+            if kill_event.is_set():
+                return
 
             if message is not None:
                 self.put(message)
