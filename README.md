@@ -118,10 +118,23 @@ longer than your audio file.
 
 ```bash
 python -m juturna validate --config pipeline.json
-python -m juturna launch --config pipeline.json --auto --timeout 60
+python -m juturna launch --config pipeline.json --auto --timeout 60 \
+    --log-level WARNING
 ```
 
-The text comes out as lines like `[whisper] <the transcribed text>`.
+`--log-level WARNING` keeps the pipeline logs out of the way. The text comes
+out as lines like these:
+
+```text
+[whisper] I don't know if they brought the way up now
+[whisper] at one
+[whisper] It's one small step to land.
+[whisper] or
+[whisper] I'll just fly up late for the end of the night.
+```
+
+The words are rough because `tiny` is the smallest Whisper model and the 1969
+recording is noisy.
 Whisper transcribes its last few blocks of speech every time a new one
 arrives, so a sentence grows line after line until a whole block without
 speech starts the next one. `only_local: false` lets Whisper download the model on the first run,
