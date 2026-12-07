@@ -206,10 +206,25 @@ longer than your audio file.
 .. code-block:: console
 
     $ python -m juturna validate --config pipeline.json
-    $ python -m juturna launch --config pipeline.json --auto --timeout 60
+    $ python -m juturna launch --config pipeline.json --auto --timeout 60 \
+          --log-level WARNING
 
-The text comes out as lines like ``[whisper] <the transcribed text>``, one
-more each time Whisper transcribes its latest blocks of speech.
+``--log-level WARNING`` keeps the pipeline logs out of the way. The text
+comes out as lines like these, one more each time Whisper transcribes its
+latest blocks of speech, and the run ends when the timeout expires:
+
+.. code-block:: text
+
+    [whisper] I don't know if they brought the way up now
+    [whisper] at one
+    [whisper] It's one small step to land.
+    [whisper] or
+    [whisper] I'll just fly up late for the end of the night.
+
+The words are rough because the ``tiny`` model is the smallest Whisper model
+and the 1969 recording is noisy; on a clear recording of your own the text is
+much closer. PyTorch and CTranslate2 may print a ``FutureWarning`` and a note
+about ``float16`` on CPU: both are harmless.
 
 The quick start is audio only: for video, see
 :doc:`examples/video_detection`.
