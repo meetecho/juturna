@@ -45,6 +45,7 @@
    how_to/serve_pipelines
    how_to/remotise_node
    how_to/docker
+   explain/releases_support
 
 .. toctree::
    :maxdepth: 2
@@ -124,6 +125,14 @@ You write the processing steps as nodes, describe how they connect in a JSON
 file, and Juturna runs the graph. The pipeline you try out in one process is
 the one you deploy: behind an HTTP service, or with its heaviest nodes on
 other machines, such as a model on a GPU, without rewriting its nodes.
+
+Juturna is maintained by Meetecho, the team behind the Janus® WebRTC server,
+which has built real-time media systems since 2009. It is open source under
+the MIT license, and Meetecho offers support for it: see
+:doc:`explain/releases_support`. It runs entirely on your
+servers, with local models: your data leaves the machine only through a node
+you configure to send it (see :ref:`where your data goes
+<releases_support_data>`).
 
 .. raw:: html
    :file: diagrams/juturna_hero.html
@@ -319,3 +328,8 @@ Juturna is open source under the MIT license: the code is on
 `contributing guidelines <https://github.com/meetecho/juturna/blob/main/CONTRIBUTING.md>`_
 explain how to propose a change. To report a vulnerability, follow the
 `security policy <https://github.com/meetecho/juturna/blob/main/SECURITY.md>`_.
+Bugs go to the `issues <https://github.com/meetecho/juturna/issues>`_ and
+questions to the `discussions <https://github.com/meetecho/juturna/discussions>`_,
+and new nodes are welcome in
+`juturna-nodes <https://github.com/meetecho/juturna_nodes>`_
+(see :doc:`catalog/contribute/new_node`).

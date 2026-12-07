@@ -21,6 +21,9 @@ come only with a new major version, and are listed in the
 [changelog](https://github.com/meetecho/juturna/blob/main/CHANGELOG.md). The
 versions that get security fixes are in the
 [security policy](https://github.com/meetecho/juturna/blob/main/SECURITY.md#2-supported-versions).
+Release lines, support, where your data goes and the limits to know before
+production are in
+[Juturna in production](https://meetecho.github.io/juturna/explain/releases_support.html).
 
 ## At a glance
 
