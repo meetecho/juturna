@@ -1,0 +1,65 @@
+.. _node-audio-writer:
+
+``AudioWriter``
+===============
+
+:bdg-primary:`sink` :bdg-secondary-line:`extra: audio-writer`
+
+Append the audio of every received message to one 16-bit mono WAV file in the node folder.
+
+:Node type: ``AudioWriter``
+:Input: ``AudioPayload``
+:Output: --
+:Extra: ``audio-writer``
+
+.. code-block:: console
+
+    $ pip install "juturna-nodes[audio-writer]"
+
+The node README describes the input message, the file the node writes, and
+the license of the node.
+
+Arguments
+---------
+
+.. include:: audio_writer.readme0.inc
+    :parser: myst_parser.sphinx_
+
+Input message
+-------------
+
+.. include:: audio_writer.readme1.inc
+    :parser: myst_parser.sphinx_
+
+Output message
+--------------
+
+.. include:: audio_writer.readme2.inc
+    :parser: myst_parser.sphinx_
+
+License
+-------
+
+.. include:: audio_writer.readme3.inc
+    :parser: myst_parser.sphinx_
+
+Pipeline usage
+--------------
+
+.. include:: audio_writer.readme4.inc
+    :parser: myst_parser.sphinx_
+
+Configuration
+-------------
+
+Default node arguments, as defined in the node ``config.toml`` file. Any of
+them can be overridden in the node ``configuration`` of a pipeline.
+
+.. literalinclude:: ../../../../juturna_nodes/src/juturna/nodes/_audio_writer/config.toml
+    :language: toml
+
+Reference
+---------
+
+.. autoclass:: juturna.nodes._audio_writer.audio_writer.AudioWriter
+    :no-index:

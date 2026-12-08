@@ -1,0 +1,65 @@
+.. _node-speaker-sink:
+
+``SpeakerSink``
+===============
+
+:bdg-primary:`sink` :bdg-secondary-line:`extra: speaker-sink`
+
+Play the audio of every received message on a speaker, one message after the other.
+
+:Node type: ``SpeakerSink``
+:Input: ``AudioPayload``
+:Output: --
+:Extra: ``speaker-sink``
+
+.. code-block:: console
+
+    $ pip install "juturna-nodes[speaker-sink]"
+
+The node README describes the system requirements, the messages and the
+licenses of the node.
+
+Arguments
+---------
+
+.. include:: speaker_sink.readme0.inc
+    :parser: myst_parser.sphinx_
+
+Input message
+-------------
+
+.. include:: speaker_sink.readme1.inc
+    :parser: myst_parser.sphinx_
+
+Output message
+--------------
+
+.. include:: speaker_sink.readme2.inc
+    :parser: myst_parser.sphinx_
+
+License
+-------
+
+.. include:: speaker_sink.readme3.inc
+    :parser: myst_parser.sphinx_
+
+Pipeline usage
+--------------
+
+.. include:: speaker_sink.readme4.inc
+    :parser: myst_parser.sphinx_
+
+Configuration
+-------------
+
+Default node arguments, as defined in the node ``config.toml`` file. Any of
+them can be overridden in the node ``configuration`` of a pipeline.
+
+.. literalinclude:: ../../../../juturna_nodes/src/juturna/nodes/_speaker_sink/config.toml
+    :language: toml
+
+Reference
+---------
+
+.. autoclass:: juturna.nodes._speaker_sink.speaker_sink.SpeakerSink
+    :no-index:

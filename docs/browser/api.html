@@ -1,0 +1,963 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="API reference" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://meetecho.github.io/juturna/browser/api.html" />
+<meta property="og:site_name" content="Juturna" />
+<meta property="og:description" content="Everything is exported from src/juturna.js: The configuration of a pipeline is the JSON of Juturna on desktop, with the keys described in Configuration. Juturna: Juturna.create(options?): Promise&l..." />
+<meta property="og:image" content="https://meetecho.github.io/juturna/_static/img/juturna_og.png" />
+<meta property="og:image:alt" content="Juturna logo" />
+<meta name="description" content="Everything is exported from src/juturna.js: The configuration of a pipeline is the JSON of Juturna on desktop, with the keys described in Configuration. Juturna: Juturna.create(options?): Promise&l..." />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Development" href="development.html"><link rel="prev" title="Demos" href="demos.html">
+        <link rel="canonical" href="https://meetecho.github.io/juturna/browser/api.html">
+        <link rel="prefetch" href="../_static/img/juturna_logo.png" as="image">
+        <link rel="prefetch" href="../_static/img/juturna_logo_dark.png" as="image">
+
+    <link rel="shortcut icon" href="../_static/juturna_favicon.png"><!-- Generated with Sphinx 8.2.3 and Furo 2025.12.19 -->
+    
+        <title>API reference - Juturna</title>
+      
+  <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=4b37ca8d" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-new-tab-link.css?v=d87cb1ac" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/meetecho_style.css?v=5c222253" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #0a1f2c;
+  --color-code-foreground: #e4edf3;
+  --font-stack: "Ubuntu derivative Juturna", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-stack--monospace: "Ubuntu Mono derivative Juturna", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-stack--headings: "Ubuntu derivative Juturna", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-foreground-primary: #0f1d26;
+  --color-foreground-secondary: #4b5d6b;
+  --color-foreground-muted: #4b5d6b;
+  --color-foreground-border: #7d8f9d;
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f5f8fb;
+  --color-background-hover: #eef6fd;
+  --color-background-hover--transparent: #eef6fd00;
+  --color-background-border: #e2e9ef;
+  --color-background-item: #cdd8e1;
+  --color-brand-primary: #1a6dad;
+  --color-brand-content: #1a6dad;
+  --color-brand-visited: #1a6dad;
+  --color-highlighted-background: #eef6fd;
+  --color-highlight-on-target: #fdf3e0;
+  --color-sidebar-link-text--top-level: #4b5d6b;
+  --color-sidebar-link-text: #4b5d6b;
+  --color-sidebar-caption-text: #4b5d6b;
+  --color-card-border: #e2e9ef;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #10293b;
+  --color-code-foreground: #e4edf3;
+  --color-foreground-primary: #e4edf3;
+  --color-foreground-secondary: #a9bccb;
+  --color-foreground-muted: #a9bccb;
+  --color-foreground-border: #5f7a8d;
+  --color-background-primary: #08161f;
+  --color-background-secondary: #0c1e2a;
+  --color-background-hover: #0f2433;
+  --color-background-hover--transparent: #0f243300;
+  --color-background-border: #1f3a4d;
+  --color-background-item: #1f3a4d;
+  --color-brand-primary: #6cb6f0;
+  --color-brand-content: #6cb6f0;
+  --color-brand-visited: #6cb6f0;
+  --color-highlighted-background: #0f2433;
+  --color-highlight-on-target: #0f2433;
+  --color-card-background: #0f2433;
+  --color-card-border: #1f3a4d;
+  --color-admonition-background: transparent;
+  --color-sidebar-link-text--top-level: #a9bccb;
+  --color-sidebar-link-text: #a9bccb;
+  --color-sidebar-caption-text: #a9bccb;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #10293b;
+  --color-code-foreground: #e4edf3;
+  --color-foreground-primary: #e4edf3;
+  --color-foreground-secondary: #a9bccb;
+  --color-foreground-muted: #a9bccb;
+  --color-foreground-border: #5f7a8d;
+  --color-background-primary: #08161f;
+  --color-background-secondary: #0c1e2a;
+  --color-background-hover: #0f2433;
+  --color-background-hover--transparent: #0f243300;
+  --color-background-border: #1f3a4d;
+  --color-background-item: #1f3a4d;
+  --color-brand-primary: #6cb6f0;
+  --color-brand-content: #6cb6f0;
+  --color-brand-visited: #6cb6f0;
+  --color-highlighted-background: #0f2433;
+  --color-highlight-on-target: #0f2433;
+  --color-card-background: #0f2433;
+  --color-card-border: #1f3a4d;
+  --color-admonition-background: transparent;
+  --color-sidebar-link-text--top-level: #a9bccb;
+  --color-sidebar-link-text: #a9bccb;
+  --color-sidebar-caption-text: #a9bccb;
+  
+      }
+    }
+  }
+</style>
+  <script defer src="../_static/js/jt_versions.js" data-root="../"></script></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">Juturna</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../_static/img/juturna_logo.png" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../_static/img/juturna_logo_dark.png" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Start</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../index.html">Home</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/install.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tutorials/first_pipeline.html">Write your first nodes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/migrate_from_2.html">Upgrade from Juturna 2.x</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Examples</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../examples/index.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples/voice_assistant.html">Build a voice assistant</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples/video_detection.html">Detect objects in a video</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Explanation</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../explain/rationale.html">Why Juturna</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explain/entities_overview.html">Entities overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explain/pipelines.html">Pipelines</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explain/nodes.html">Nodes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explain/messages.html">Messages and payloads</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explain/transports.html">Transports</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explain/remote.html">Remote components</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Deploy</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/choose_where_it_runs.html">Choose where it runs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/serve_pipelines.html">Run pipelines behind an HTTP service</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/remotise_node.html">Run a node on another machine</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/docker.html">Build a Docker image</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../explain/releases_support.html">Juturna in production</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Guides</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/create_pipelines.html">Write, check and run a pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/environment.html">Use environment variables in a configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/observe.html">Observe a pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Nodes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../catalog/nodes/overview.html">Overview</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../catalog/nodes/sources.html">Sources</a><input aria-label="Toggle navigation of Sources" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/audio_file.html"><code class="docutils literal notranslate"><span class="pre">AudioFile</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/audio_rtp.html"><code class="docutils literal notranslate"><span class="pre">AudioRtp</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/video_rtp.html"><code class="docutils literal notranslate"><span class="pre">VideoRtp</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/video_capture.html"><code class="docutils literal notranslate"><span class="pre">VideoCapture</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/file_watcher.html"><code class="docutils literal notranslate"><span class="pre">FileWatcher</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/json_http.html"><code class="docutils literal notranslate"><span class="pre">JsonHTTP</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/json_websocket.html"><code class="docutils literal notranslate"><span class="pre">JsonWebsocket</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/browser_input.html"><code class="docutils literal notranslate"><span class="pre">BrowserInput</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/mic_source.html"><code class="docutils literal notranslate"><span class="pre">MicSource</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../catalog/nodes/processing.html">Processing</a><input aria-label="Toggle navigation of Processing" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/vad_silero.html"><code class="docutils literal notranslate"><span class="pre">VadSilero</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/transcriber_whisper.html"><code class="docutils literal notranslate"><span class="pre">TranscriberWhisper</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/transcriber_kroko.html"><code class="docutils literal notranslate"><span class="pre">TranscriberKroko</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/transcriber_sherpa.html"><code class="docutils literal notranslate"><span class="pre">TranscriberSherpa</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/prompter_ollama.html"><code class="docutils literal notranslate"><span class="pre">PrompterOllama</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/synthesizer_sherpa.html"><code class="docutils literal notranslate"><span class="pre">SynthesizerSherpa</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/detector_yolo.html"><code class="docutils literal notranslate"><span class="pre">DetectorYolo</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/detector_yolox.html"><code class="docutils literal notranslate"><span class="pre">DetectorYolox</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/detection_events.html"><code class="docutils literal notranslate"><span class="pre">DetectionEvents</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/passthrough_identity.html"><code class="docutils literal notranslate"><span class="pre">PassthroughIdentity</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/warp.html"><code class="docutils literal notranslate"><span class="pre">Warp</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../catalog/nodes/sinks.html">Sinks</a><input aria-label="Toggle navigation of Sinks" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/notifier_http.html"><code class="docutils literal notranslate"><span class="pre">NotifierHTTP</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/notifier_mongo.html"><code class="docutils literal notranslate"><span class="pre">NotifierMongo</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/notifier_udp.html"><code class="docutils literal notranslate"><span class="pre">NotifierUDP</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/notifier_console.html"><code class="docutils literal notranslate"><span class="pre">NotifierConsole</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/audio_writer.html"><code class="docutils literal notranslate"><span class="pre">AudioWriter</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/speaker_sink.html"><code class="docutils literal notranslate"><span class="pre">SpeakerSink</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../catalog/nodes/browser_output.html"><code class="docutils literal notranslate"><span class="pre">BrowserOutput</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../how_to/create_nodes.html">Write and package a node</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../catalog/contribute/new_node.html">Contribute a node to juturna-nodes</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">In the browser</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="index.html">juturna-browser</a></li>
+<li class="toctree-l1"><a class="reference internal" href="guide.html">Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="write-a-node.html">Write a browser node</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-it-works.html">How it works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="demos.html">Demos</a></li>
+<li class="toctree-l1 current current-page"><a class="current reference internal" href="#">API reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="development.html">Development</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../reference/configuration.html">Pipeline configuration file</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/cli.html">Command line tools</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/http_api.html">HTTP API of the pipeline service</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/constants.html">Constants and environment variables</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../apis/explore.html">Python API</a><input aria-label="Toggle navigation of Python API" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../apis/juturna.html">juturna package</a><input aria-label="Toggle navigation of juturna package" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../apis/juturna.components.html">juturna.components package</a><input aria-label="Toggle navigation of juturna.components package" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.components.exceptions.html">juturna.components.exceptions package</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../apis/juturna.meta.html">juturna.meta package</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apis/juturna.names.html">juturna.names package</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../apis/juturna.payloads.html">juturna.payloads package</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../apis/juturna.telemetry.html">juturna.telemetry package</a><input aria-label="Toggle navigation of juturna.telemetry package" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.telemetry.browser.html">juturna.telemetry.browser package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.telemetry.csv.html">juturna.telemetry.csv package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.telemetry.memory.html">juturna.telemetry.memory package</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../apis/juturna.transport.html">juturna.transport package</a><input aria-label="Toggle navigation of juturna.transport package" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.transport.browser.html">juturna.transport.browser package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.transport.threads.html">juturna.transport.threads package</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../apis/juturna.utils.html">juturna.utils package</a><input aria-label="Toggle navigation of juturna.utils package" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.utils.jt_utils.html">juturna.utils.jt_utils package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.utils.log_utils.html">juturna.utils.log_utils package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.utils.net_utils.html">juturna.utils.net_utils package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../apis/juturna.utils.proc_utils.html">juturna.utils.proc_utils package</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Work with Meetecho</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../work_with_meetecho.html">Work with Meetecho</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="../_sources/browser/api.md.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="api-reference">
+<h1>API reference<a class="headerlink" href="#api-reference" title="Link to this heading">¶</a></h1>
+<p>Everything is exported from <code class="docutils literal notranslate"><span class="pre">src/juturna.js</span></code>:</p>
+<div class="highlight-js notranslate"><div class="highlight"><pre><span></span><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Juturna</span><span class="p">,</span><span class="w"> </span><span class="nx">prefetch</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./src/juturna.js'</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>The configuration of a pipeline is the JSON of Juturna on desktop, with the
+keys described in <a class="reference internal" href="#configuration">Configuration</a>.</p>
+<section id="juturna">
+<h2><code class="docutils literal notranslate"><span class="pre">Juturna</span></code><a class="headerlink" href="#juturna" title="Link to this heading">¶</a></h2>
+<section id="juturna-create-options-promise-juturna">
+<span id="juturnacreateoptions-promisejuturna"></span><h3><code class="docutils literal notranslate"><span class="pre">Juturna.create(options?):</span> <span class="pre">Promise&lt;Juturna&gt;</span></code><a class="headerlink" href="#juturna-create-options-promise-juturna" title="Link to this heading">¶</a></h3>
+<p>Starts the Workers, loads Pyodide and installs Juturna in each of them, all in
+parallel. It takes about 3 to 4 seconds, however many Workers there are. It
+rejects, and leaves no Worker running, when a Worker fails to start or does
+not answer within <code class="docutils literal notranslate"><span class="pre">supervise.buildTimeoutMs</span></code>.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">../dist/</span></code> (relative to <code class="docutils literal notranslate"><span class="pre">src/</span></code>)</p></td>
+<td><p>Folder with the output of <code class="docutils literal notranslate"><span class="pre">build/build.py</span></code> (<code class="docutils literal notranslate"><span class="pre">juturna-browser</span> <span class="pre">build</span></code>). The default finds the <code class="docutils literal notranslate"><span class="pre">dist/</span></code> of the folder <code class="docutils literal notranslate"><span class="pre">juturna-browser</span> <span class="pre">build</span> <span class="pre">--out</span></code> writes; pass it when <code class="docutils literal notranslate"><span class="pre">src/</span></code> is served apart from that <code class="docutils literal notranslate"><span class="pre">dist/</span></code> or bundled.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pyodide</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">'v314.0.6'</span></code></p></td>
+<td><p>Pyodide version, loaded from the jsDelivr CDN (no integrity check is possible on a dynamic <code class="docutils literal notranslate"><span class="pre">import()</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pyodideBase</span></code></p></td>
+<td><p>none</p></td>
+<td><p>URL of a folder with a copy of that Pyodide release, served by the page: loaded from there instead of the CDN.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">workers</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">['main']</span></code></p></td>
+<td><p>Names of the Workers to start now. The ones a pipeline needs and are missing are started by <code class="docutils literal notranslate"><span class="pre">pipeline()</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">supervise</span></code></p></td>
+<td><p>see below</p></td>
+<td><p>How lost Workers are detected.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">supervise</span></code> is an object with optional fields:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pingMs</span></code> (<code class="docutils literal notranslate"><span class="pre">1000</span></code>): how often each Worker is pinged, once the pipeline runs.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">timeoutMs</span></code> (<code class="docutils literal notranslate"><span class="pre">5000</span></code>): a Worker that has not answered for this long is lost. A
+node that keeps the CPU busy for longer needs a higher value. The time the
+page’s own timer did not run does not count: a Worker is lost after it missed
+<code class="docutils literal notranslate"><span class="pre">timeoutMs</span> <span class="pre">/</span> <span class="pre">pingMs</span></code> pings in a row, whenever they were sent. In a background
+tab, where timers run once a second, and in a hidden one, where they run once
+a minute, that takes longer than <code class="docutils literal notranslate"><span class="pre">timeoutMs</span></code>: minutes, with the defaults, in
+a hidden tab.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">buildTimeoutMs</span></code> (<code class="docutils literal notranslate"><span class="pre">300000</span></code>): the time each of <code class="docutils literal notranslate"><span class="pre">Juturna.create()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">jt.pipeline()</span></code> and <code class="docutils literal notranslate"><span class="pre">pipe.start()</span></code> has. Nothing pings a Worker before its
+nodes run, so this is what notices one that vanished during them. It counts
+the download of the nodes’ models in the first <code class="docutils literal notranslate"><span class="pre">pipeline()</span></code>: raise it for a
+page with heavy models on slow connections.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">poisonRings</span></code> (<code class="docutils literal notranslate"><span class="pre">true</span></code>): whether the queues that lead to the nodes of a lost
+Worker are closed. <code class="docutils literal notranslate"><span class="pre">false</span></code> exists to test what closing them changes; do not
+use it otherwise.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">restart</span></code> (<code class="docutils literal notranslate"><span class="pre">{maxRestarts:</span> <span class="pre">0,</span> <span class="pre">delayMs:</span> <span class="pre">500,</span> <span class="pre">timeoutMs:</span> <span class="pre">30000}</span></code>): with
+<code class="docutils literal notranslate"><span class="pre">maxRestarts</span></code> above 0, a lost Worker is built again after <code class="docutils literal notranslate"><span class="pre">delayMs</span></code>, at most
+that many times for each Worker. Off by default: a node that runs out of memory will do it again, and
+a loop of restarts is worse than a clean stop. A restart has <code class="docutils literal notranslate"><span class="pre">timeoutMs</span></code>,
+from the start of the new Worker to its nodes running: past it the Worker is
+lost again, and the next attempt follows if one is left. Raise it when the
+nodes of a Worker take longer than that to warm up; it is a number of
+milliseconds, and the limit cannot be removed. See
+<a class="reference internal" href="guide.html#lost-workers"><span class="std std-ref">Lost Workers</span></a> for what a restart does and does not
+bring back.</p></li>
+</ul>
+</section>
+<section id="jt-pipeline-config-promise-pipeline">
+<span id="jtpipelineconfig-promisepipeline"></span><h3><code class="docutils literal notranslate"><span class="pre">jt.pipeline(config):</span> <span class="pre">Promise&lt;Pipeline&gt;</span></code><a class="headerlink" href="#jt-pipeline-config-promise-pipeline" title="Link to this heading">¶</a></h3>
+<p>Builds and warms up the pipeline: it starts the Workers it needs, builds in each
+of them the nodes it hosts, and connects the queues between Workers. One
+pipeline per <code class="docutils literal notranslate"><span class="pre">Juturna</span></code> instance: a second call rejects.</p>
+<p>It rejects when the configuration contains a cycle, and with the error of
+Juturna when a node cannot be built (an unknown <code class="docutils literal notranslate"><span class="pre">type</span></code>, an invalid argument);
+the instance can then build another pipeline. It also rejects when it takes
+longer than <code class="docutils literal notranslate"><span class="pre">supervise.buildTimeoutMs</span></code> (<code class="docutils literal notranslate"><span class="pre">pipeline</span> <span class="pre">not</span> <span class="pre">built</span> <span class="pre">within</span> <span class="pre">...</span> <span class="pre">ms</span></code>):
+the instance is then terminated, a further <code class="docutils literal notranslate"><span class="pre">pipeline()</span></code> on it rejects, and the
+page creates another instance.</p>
+</section>
+<section id="jt-terminate">
+<span id="jtterminate"></span><h3><code class="docutils literal notranslate"><span class="pre">jt.terminate()</span></code><a class="headerlink" href="#jt-terminate" title="Link to this heading">¶</a></h3>
+<p>Stops every Worker. The pipeline is gone, and a restart that was waiting is
+cancelled. Call it after <code class="docutils literal notranslate"><span class="pre">pipe.destroy()</span></code>.</p>
+</section>
+</section>
+<section id="pipeline">
+<h2><code class="docutils literal notranslate"><span class="pre">Pipeline</span></code><a class="headerlink" href="#pipeline" title="Link to this heading">¶</a></h2>
+<section id="pipe-input-name-feed-port">
+<span id="pipeinputname--feed-port-"></span><h3><code class="docutils literal notranslate"><span class="pre">pipe.input(name):</span> <span class="pre">{</span> <span class="pre">feed,</span> <span class="pre">port</span> <span class="pre">}</span></code><a class="headerlink" href="#pipe-input-name-feed-port" title="Link to this heading">¶</a></h3>
+<p>The handle of a <code class="docutils literal notranslate"><span class="pre">BrowserInput</span></code> node. It throws when <code class="docutils literal notranslate"><span class="pre">name</span></code> is not a
+<code class="docutils literal notranslate"><span class="pre">BrowserInput</span></code> node of this pipeline. The handle stays valid when the Worker
+of the node is rebuilt.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">feed(message,</span> <span class="pre">options?)</span></code></strong> hands a message to the node. <code class="docutils literal notranslate"><span class="pre">message</span></code> is
+<code class="docutils literal notranslate"><span class="pre">{kind,</span> <span class="pre">payload,</span> <span class="pre">meta}</span></code>, see <a class="reference internal" href="#messages">Messages</a>.</p>
+<ul class="simple">
+<li><p>The buffers of the payload are <strong>transferred</strong>, not copied: after the call
+they are detached in the caller. Pass <code class="docutils literal notranslate"><span class="pre">{copy:</span> <span class="pre">true}</span></code> to keep using them. A view
+over part of a larger buffer (a <code class="docutils literal notranslate"><span class="pre">subarray</span></code>) is copied first, so the rest of that
+buffer is not detached.</p></li>
+<li><p>Messages of the same node reach it in the order they were fed.</p></li>
+<li><p>It throws when the Worker of the node was lost, or is being restarted. An
+invalid message does not throw: the error reaches <code class="docutils literal notranslate"><span class="pre">onError</span></code>.</p></li>
+</ul>
+<p><strong><code class="docutils literal notranslate"><span class="pre">port()</span></code></strong> returns a new <code class="docutils literal notranslate"><span class="pre">MessagePort</span></code> that feeds the node. Transfer it to
+whatever produces the data (an <code class="docutils literal notranslate"><span class="pre">AudioWorklet</span></code>, another Worker) and it posts
+<code class="docutils literal notranslate"><span class="pre">{kind,</span> <span class="pre">payload,</span> <span class="pre">meta}</span></code> messages straight to the Worker of the node, without
+going through the page. The producer transfers the buffers it posts or they
+are copied. A port is dead once the Worker of the node is rebuilt: ask for a
+new one in <code class="docutils literal notranslate"><span class="pre">onWorkerRestarted</span></code>.</p>
+</section>
+<section id="pipe-output-name-on">
+<span id="pipeoutputname--on-"></span><h3><code class="docutils literal notranslate"><span class="pre">pipe.output(name):</span> <span class="pre">{</span> <span class="pre">on</span> <span class="pre">}</span></code><a class="headerlink" href="#pipe-output-name-on" title="Link to this heading">¶</a></h3>
+<p>The handle of a <code class="docutils literal notranslate"><span class="pre">BrowserOutput</span></code> node. It throws when <code class="docutils literal notranslate"><span class="pre">name</span></code> is not a
+<code class="docutils literal notranslate"><span class="pre">BrowserOutput</span></code> node of this pipeline.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">on('message',</span> <span class="pre">callback)</span></code></strong> calls <code class="docutils literal notranslate"><span class="pre">callback(message)</span></code> for every
+message the node receives. <code class="docutils literal notranslate"><span class="pre">message</span></code> is <code class="docutils literal notranslate"><span class="pre">{kind,</span> <span class="pre">payload,</span> <span class="pre">meta,</span> <span class="pre">creator,</span> <span class="pre">id,</span> <span class="pre">created_at}</span></code>; arrays are typed arrays. The callback runs on the page. It returns
+the function that removes the listener.</p>
+</section>
+<section id="pipe-onerror-callback-unsubscribe">
+<span id="pipeonerrorcallback-unsubscribe"></span><h3><code class="docutils literal notranslate"><span class="pre">pipe.onError(callback):</span> <span class="pre">unsubscribe</span></code><a class="headerlink" href="#pipe-onerror-callback-unsubscribe" title="Link to this heading">¶</a></h3>
+<p>Errors of <code class="docutils literal notranslate"><span class="pre">feed()</span></code> (an invalid message) and the loss of a Worker, as <code class="docutils literal notranslate"><span class="pre">Error</span></code>
+objects. Without a listener they go to <code class="docutils literal notranslate"><span class="pre">console.error</span></code>. A message too big for
+a queue between Workers does not reach <code class="docutils literal notranslate"><span class="pre">onError</span></code>: the node that sends it logs
+the error and counts it in <code class="docutils literal notranslate"><span class="pre">status().nodes[...].health.update_failures</span></code>.</p>
+</section>
+<section id="pipe-onworkerlost-callback-unsubscribe">
+<span id="pipeonworkerlostcallback-unsubscribe"></span><h3><code class="docutils literal notranslate"><span class="pre">pipe.onWorkerLost(callback):</span> <span class="pre">unsubscribe</span></code><a class="headerlink" href="#pipe-onworkerlost-callback-unsubscribe" title="Link to this heading">¶</a></h3>
+<p>Calls <code class="docutils literal notranslate"><span class="pre">callback({worker,</span> <span class="pre">reason,</span> <span class="pre">willRestart})</span></code> when a Worker is lost, see
+<a class="reference internal" href="guide.html#lost-workers"><span class="std std-ref">Lost Workers</span></a>. <code class="docutils literal notranslate"><span class="pre">willRestart</span></code> tells whether a new one is
+being built.</p>
+</section>
+<section id="pipe-onworkerrestarted-callback-unsubscribe">
+<span id="pipeonworkerrestartedcallback-unsubscribe"></span><h3><code class="docutils literal notranslate"><span class="pre">pipe.onWorkerRestarted(callback):</span> <span class="pre">unsubscribe</span></code><a class="headerlink" href="#pipe-onworkerrestarted-callback-unsubscribe" title="Link to this heading">¶</a></h3>
+<p>Calls <code class="docutils literal notranslate"><span class="pre">callback({worker,</span> <span class="pre">attempt})</span></code> when a lost Worker has been built again and
+its nodes run. They are new nodes: whatever state the old ones had is gone.</p>
+</section>
+<section id="pipe-ontelemetry-callback-unsubscribe">
+<span id="pipeontelemetrycallback-unsubscribe"></span><h3><code class="docutils literal notranslate"><span class="pre">pipe.onTelemetry(callback):</span> <span class="pre">unsubscribe</span></code><a class="headerlink" href="#pipe-ontelemetry-callback-unsubscribe" title="Link to this heading">¶</a></h3>
+<p>Listens to the telemetry of the Workers, a batch at a time as it is produced:
+<code class="docutils literal notranslate"><span class="pre">callback({</span> <span class="pre">worker,</span> <span class="pre">records</span> <span class="pre">})</span></code>. The pipeline needs
+<code class="docutils literal notranslate"><span class="pre">&quot;telemetry&quot;:</span> <span class="pre">{&quot;name&quot;:</span> <span class="pre">&quot;browser&quot;}</span></code> in its configuration.
+A callback that throws does not keep the others from the batch: its error
+reaches <code class="docutils literal notranslate"><span class="pre">onError</span></code>.
+Batches are delivered as they arrive, and the records are not reordered: those
+of one Worker are in the order it produced them, but their <code class="docutils literal notranslate"><span class="pre">ts</span></code> can still go
+backwards a few times, and batches of different Workers interleave. Sort by <code class="docutils literal notranslate"><span class="pre">ts</span></code>,
+or use <code class="docutils literal notranslate"><span class="pre">pipe.telemetry()</span></code>, which does.</p>
+</section>
+<section id="pipe-start-promise-void">
+<span id="pipestart-promisevoid"></span><h3><code class="docutils literal notranslate"><span class="pre">pipe.start():</span> <span class="pre">Promise&lt;void&gt;</span></code><a class="headerlink" href="#pipe-start-promise-void" title="Link to this heading">¶</a></h3>
+<p>Starts the nodes of every Worker and starts pinging the Workers. A Worker that
+does not answer within <code class="docutils literal notranslate"><span class="pre">supervise.buildTimeoutMs</span></code> is lost (<code class="docutils literal notranslate"><span class="pre">not</span> <span class="pre">started</span> <span class="pre">within</span> <span class="pre">...</span> <span class="pre">ms</span></code>), and restarted if <code class="docutils literal notranslate"><span class="pre">supervise.restart</span></code> allows it. A pipeline that was
+stopped cannot be started again: destroy it and build another.</p>
+</section>
+<section id="pipe-stop-promise-void">
+<span id="pipestop-promisevoid"></span><h3><code class="docutils literal notranslate"><span class="pre">pipe.stop():</span> <span class="pre">Promise&lt;void&gt;</span></code><a class="headerlink" href="#pipe-stop-promise-void" title="Link to this heading">¶</a></h3>
+<p>Stops the pipeline in the same order as on desktop, across Workers: the nodes of
+each layer of the graph are sent a stop and joined before the next layer, so
+what an upstream node sent last is still consumed downstream. It takes about
+two seconds per node at most (the join timeout of Juturna). Lost Workers are skipped.
+A restart under way is waited for first, up to <code class="docutils literal notranslate"><span class="pre">restart.timeoutMs</span></code>; <code class="docutils literal notranslate"><span class="pre">destroy()</span></code>
+does the same.</p>
+</section>
+<section id="pipe-destroy-promise-void">
+<span id="pipedestroy-promisevoid"></span><h3><code class="docutils literal notranslate"><span class="pre">pipe.destroy():</span> <span class="pre">Promise&lt;void&gt;</span></code><a class="headerlink" href="#pipe-destroy-promise-void" title="Link to this heading">¶</a></h3>
+<p>Releases the nodes. It stops the pipeline first if it is running. No Worker
+is restarted from then on.</p>
+</section>
+<section id="pipe-telemetry-promise-object">
+<span id="pipetelemetry-promiseobject"></span><h3><code class="docutils literal notranslate"><span class="pre">pipe.telemetry():</span> <span class="pre">Promise&lt;object[]&gt;</span></code><a class="headerlink" href="#pipe-telemetry-promise-object" title="Link to this heading">¶</a></h3>
+<p>The latest records, all Workers merged and ordered by <code class="docutils literal notranslate"><span class="pre">ts</span></code> (10000 per Worker
+by default, see <code class="docutils literal notranslate"><span class="pre">max_records</span></code> in <a class="reference internal" href="#configuration">Configuration</a>: the oldest are
+dropped). Empty when there is no <code class="docutils literal notranslate"><span class="pre">telemetry</span></code> key. Lost and
+restarting Workers are skipped, and a restarted Worker starts again with no
+records.</p>
+<div class="highlight-js notranslate"><div class="highlight"><pre><span></span><span class="p">{</span><span class="w"> </span><span class="nx">ts</span><span class="o">:</span><span class="w"> </span><span class="mf">1791991365.069</span><span class="p">,</span><span class="w">   </span><span class="c1">// seconds, from time.time() (1 ms resolution)</span>
+<span class="w">  </span><span class="nx">evt</span><span class="o">:</span><span class="w"> </span><span class="s1">'rx'</span><span class="p">,</span><span class="w">            </span><span class="c1">// 'rx' or 'tx'</span>
+<span class="w">  </span><span class="nx">node</span><span class="o">:</span><span class="w"> </span><span class="s1">'burn'</span><span class="p">,</span><span class="w"> </span><span class="nx">origin</span><span class="o">:</span><span class="w"> </span><span class="s1">'in'</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">msg_id</span><span class="o">:</span><span class="w"> </span><span class="mf">3</span><span class="p">,</span><span class="w"> </span><span class="nx">src_id</span><span class="o">:</span><span class="w"> </span><span class="mf">3</span><span class="p">,</span><span class="w"> </span><span class="c1">// id of the message the sender was processing when it</span>
+<span class="w">                        </span><span class="c1">// sent this one (null if none)</span>
+<span class="w">  </span><span class="nx">size</span><span class="o">:</span><span class="w"> </span><span class="mf">640</span><span class="p">,</span><span class="w">            </span><span class="c1">// payload bytes</span>
+<span class="w">  </span><span class="nx">worker</span><span class="o">:</span><span class="w"> </span><span class="s1">'heavy'</span><span class="w"> </span><span class="p">}</span>
+</pre></div>
+</div>
+<p>The message ids are counters of one Worker: identify a message by
+<code class="docutils literal notranslate"><span class="pre">(origin,</span> <span class="pre">msg_id)</span></code>, not by <code class="docutils literal notranslate"><span class="pre">msg_id</span></code> alone.</p>
+</section>
+<section id="pipe-status-promise-object">
+<span id="pipestatus-promiseobject"></span><h3><code class="docutils literal notranslate"><span class="pre">pipe.status():</span> <span class="pre">Promise&lt;object&gt;</span></code><a class="headerlink" href="#pipe-status-promise-object" title="Link to this heading">¶</a></h3>
+<div class="highlight-js notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nx">pipeline</span><span class="o">:</span><span class="w"> </span><span class="s1">'pipeline_running'</span><span class="p">,</span><span class="w">            </span><span class="c1">// the states of the Workers, joined by '/'</span>
+<span class="w">  </span><span class="nx">nodes</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">mask</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">status</span><span class="o">:</span><span class="w"> </span><span class="s1">'component_running'</span><span class="p">,</span>
+<span class="w">            </span><span class="nx">health</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">update_failures</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="nx">worker_failures</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span>
+<span class="w">                      </span><span class="nx">source_failures</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="nx">rejected_items</span><span class="o">:</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span>
+<span class="w">                      </span><span class="nx">last_failure_at</span><span class="o">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nx">last_failure</span><span class="o">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">                      </span><span class="nx">stuck_workers</span><span class="o">:</span><span class="w"> </span><span class="p">[]</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="c1">// ...</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">workers</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">main</span><span class="o">:</span><span class="w"> </span><span class="s1">'pipeline_running'</span><span class="p">,</span><span class="w"> </span><span class="nx">ml</span><span class="o">:</span><span class="w"> </span><span class="s1">'restarting'</span><span class="p">,</span><span class="w"> </span><span class="nx">cpu</span><span class="o">:</span><span class="w"> </span><span class="s1">'lost'</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nx">lost</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">cpu</span><span class="o">:</span><span class="w"> </span><span class="s1">'no answer for 5000 ms'</span><span class="w"> </span><span class="p">},</span><span class="w">  </span><span class="c1">// only the lost Workers</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>The nodes of a lost or restarting Worker are not listed.</p>
+</section>
+</section>
+<section id="prefetch-urls-options-promise-void">
+<span id="prefetchurls-options-promisevoid"></span><h2><code class="docutils literal notranslate"><span class="pre">prefetch(urls,</span> <span class="pre">options?):</span> <span class="pre">Promise&lt;void&gt;</span></code><a class="headerlink" href="#prefetch-urls-options-promise-void" title="Link to this heading">¶</a></h2>
+<p>Fetches files into the cache the nodes read from (<code class="docutils literal notranslate"><span class="pre">juturna-models</span></code>, see
+<code class="docutils literal notranslate"><span class="pre">self.juturnaFetch</span></code> below), so that <code class="docutils literal notranslate"><span class="pre">jt.pipeline()</span></code> finds them there. It needs
+no <code class="docutils literal notranslate"><span class="pre">Juturna</span></code> instance: the page and its Workers share the cache.</p>
+<div class="highlight-js notranslate"><div class="highlight"><pre><span></span><span class="k">await</span><span class="w"> </span><span class="nx">prefetch</span><span class="p">(</span><span class="nx">urls</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">onProgress</span><span class="o">:</span><span class="w"> </span><span class="p">({</span><span class="w"> </span><span class="nx">url</span><span class="p">,</span><span class="w"> </span><span class="nx">loaded</span><span class="p">,</span><span class="w"> </span><span class="nx">total</span><span class="w"> </span><span class="p">})</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">show</span><span class="p">(</span><span class="nx">url</span><span class="p">,</span><span class="w"> </span><span class="nx">loaded</span><span class="p">,</span><span class="w"> </span><span class="nx">total</span><span class="p">)</span><span class="w"> </span><span class="p">});</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">urls</span></code>: the files, as URLs or strings. The README of each example node lists
+the files it fetches.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">onProgress({url,</span> <span class="pre">loaded,</span> <span class="pre">total})</span></code>: called as the bytes of a file arrive,
+and once more when it is stored, with <code class="docutils literal notranslate"><span class="pre">loaded</span> <span class="pre">===</span> <span class="pre">total</span></code>. During the download
+<code class="docutils literal notranslate"><span class="pre">total</span></code> comes from the <code class="docutils literal notranslate"><span class="pre">Content-Length</span></code> of the answer, <code class="docutils literal notranslate"><span class="pre">null</span></code> when the server
+does not send it or compresses the file. A file already kept and unchanged
+gets only that last call, once the server has answered <code class="docutils literal notranslate"><span class="pre">304</span></code> (both <code class="docutils literal notranslate"><span class="pre">null</span></code> if
+its size is not known).</p></li>
+</ul>
+<p>It resolves once every file is stored, and rejects with an error that names
+the URL of the first file that failed; the others keep downloading and are
+stored. Await it
+before <code class="docutils literal notranslate"><span class="pre">jt.pipeline()</span></code>: a node that asks for a file <code class="docutils literal notranslate"><span class="pre">prefetch</span></code> is still
+fetching downloads it a second time.</p>
+</section>
+<section id="in-a-worker-self-juturnafetch-url-promise-response">
+<span id="in-a-worker-selfjuturnafetchurl-promiseresponse"></span><h2>In a Worker: <code class="docutils literal notranslate"><span class="pre">self.juturnaFetch(url):</span> <span class="pre">Promise&lt;Response&gt;</span></code><a class="headerlink" href="#in-a-worker-self-juturnafetch-url-promise-response" title="Link to this heading">¶</a></h2>
+<p>For the JavaScript a node runs: fetches <code class="docutils literal notranslate"><span class="pre">url</span></code> like <code class="docutils literal notranslate"><span class="pre">fetch()</span></code>, and keeps the
+file in the browser’s Cache Storage (<code class="docutils literal notranslate"><span class="pre">juturna-models</span></code>) for the next visit. When
+a copy is there, it asks the server whether the file changed (a conditional
+request on its <code class="docutils literal notranslate"><span class="pre">Last-Modified</span></code> or <code class="docutils literal notranslate"><span class="pre">ETag</span></code>): an answer of <code class="docutils literal notranslate"><span class="pre">304</span></code> returns the copy,
+and so does a <code class="docutils literal notranslate"><span class="pre">200</span></code> with the same strong <code class="docutils literal notranslate"><span class="pre">ETag</span></code>, whose body is dropped unread
+(the CDN Hugging Face sends large files from ignores the condition). A new file
+replaces the copy, and a network error or a server error (<code class="docutils literal notranslate"><span class="pre">5xx</span></code>) returns
+the copy. A server that sends neither header gets the file downloaded at
+every visit.</p>
+<p>The file is stored as it arrives and the caller gets the stored copy, so it is
+kept by the time the promise resolves. Requests for the same file at the same
+time share one download, and a file checked once in a page or a Worker is not
+checked again there (transformers.js asks for some files twice).</p>
+<p>Any other error answer (<code class="docutils literal notranslate"><span class="pre">404</span></code>) is returned as it is and not kept; a failure of
+the cache itself (no Cache Storage, out of quota) falls back to the network. A
+node that also runs outside juturna-browser uses <code class="docutils literal notranslate"><span class="pre">self.juturnaFetch</span> <span class="pre">??</span> <span class="pre">fetch</span></code>.</p>
+</section>
+<section id="configuration">
+<h2>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>
+<p>The keys of Juturna that matter here, in a pipeline configuration:</p>
+<div class="highlight-js notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nx">pipeline</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">'blur'</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="s1">'blur-1'</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">folder</span><span class="o">:</span><span class="w"> </span><span class="s1">'/tmp/juturna/blur'</span><span class="p">,</span><span class="w">            </span><span class="c1">// a path in the virtual file system of Pyodide</span>
+<span class="w">    </span><span class="nx">transport</span><span class="o">:</span><span class="w"> </span><span class="s1">'browser'</span><span class="p">,</span><span class="w">                   </span><span class="c1">// required; or an object, see below</span>
+<span class="w">    </span><span class="nx">nodes</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="cm">/* ... */</span><span class="w"> </span><span class="p">],</span>
+<span class="w">    </span><span class="nx">links</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kr">from</span><span class="o">:</span><span class="w"> </span><span class="s1">'in'</span><span class="p">,</span><span class="w"> </span><span class="nx">to</span><span class="o">:</span><span class="w"> </span><span class="s1">'mask'</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">],</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<ul>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">pipeline.transport</span></code></strong> is <code class="docutils literal notranslate"><span class="pre">'browser'</span></code>, or an object <code class="docutils literal notranslate"><span class="pre">{name:</span> <span class="pre">'browser',</span> <span class="pre">...options}</span></code> with:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Option</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">max_payload_bytes</span></code></p></td>
+<td><p>2000000</p></td>
+<td><p>Size of the payload of a message that crosses to another Worker. A message that does not fit fails with an error that names this key. Inside a Worker the queues hold the messages as they are, and the limit does not apply. A 640×480 RGBA frame is 1.2 MB, a 1280×720 one is 3.7 MB.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_meta_json_bytes</span></code></p></td>
+<td><p>4096</p></td>
+<td><p>Size of the metadata of a message, as JSON.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">queue_capacity</span></code></p></td>
+<td><p>8</p></td>
+<td><p>Messages a queue holds before the sender waits.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">remote_timeout</span></code></p></td>
+<td><p>30</p></td>
+<td><p>Seconds a node waits for a node of another Worker to be connected.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Reading a message costs what the message weighs, not what <code class="docutils literal notranslate"><span class="pre">max_payload_bytes</span></code>
+says, so setting it to the biggest message of the pipeline costs no time. It
+does reserve the address space: about 16 MB per queue at the default. Only the
+queues written to from another Worker are rings: the inbound queue of a node
+with an upstream in a different Worker. Every other queue is local.</p>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">pipeline.telemetry</span></code></strong> is <code class="docutils literal notranslate"><span class="pre">{name:</span> <span class="pre">'browser',</span> <span class="pre">...options}</span></code>: each Worker keeps
+the records of its nodes and posts them to the page, which receives them in
+<code class="docutils literal notranslate"><span class="pre">pipe.onTelemetry()</span></code> and <code class="docutils literal notranslate"><span class="pre">pipe.telemetry()</span></code>. Without the key the telemetry is
+off. <code class="docutils literal notranslate"><span class="pre">max_records</span></code> (10000) is the number of records each Worker keeps. The
+<code class="docutils literal notranslate"><span class="pre">memory</span></code> manager of Juturna is accepted too, but it posts nothing to the
+page. <code class="docutils literal notranslate"><span class="pre">csv</span></code> is refused: it needs a shared file system, which the browser
+transport does not offer, and <code class="docutils literal notranslate"><span class="pre">jt.pipeline()</span></code> rejects.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">nodes[].worker</span></code></strong> names the Worker the node runs in (<code class="docutils literal notranslate"><span class="pre">main</span></code> when missing).
+Nodes of different Workers are linked as any other.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">nodes[].configuration</span></code></strong> holds the arguments of the node. The URLs in it
+are loaded as scripts: see <a class="reference internal" href="guide.html#a-configuration-is-code"><span class="std std-ref">A configuration is code</span></a>
+before building one from anything the page did not write.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">nodes[].type</span></code></strong> is the class of the node: <code class="docutils literal notranslate"><span class="pre">BrowserInput</span></code> and
+<code class="docutils literal notranslate"><span class="pre">BrowserOutput</span></code> come with juturna-nodes; the others are added with
+<code class="docutils literal notranslate"><span class="pre">build/build.py</span> <span class="pre">--plugins</span></code> and are named <code class="docutils literal notranslate"><span class="pre">extensions.nodes.&lt;Class&gt;</span></code>.</p></li>
+</ul>
+</section>
+<section id="messages">
+<h2>Messages<a class="headerlink" href="#messages" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">kind</span></code> is one of:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">kind</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">payload</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">audio</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">audio</span></code> (<code class="docutils literal notranslate"><span class="pre">Float32Array</span></code>, or <code class="docutils literal notranslate"><span class="pre">Int16Array</span></code>, normalised to [-1, 1]), <code class="docutils literal notranslate"><span class="pre">sampling_rate</span></code>, <code class="docutils literal notranslate"><span class="pre">audio_format</span></code>, <code class="docutils literal notranslate"><span class="pre">channels</span></code>, <code class="docutils literal notranslate"><span class="pre">start</span></code>, <code class="docutils literal notranslate"><span class="pre">end</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">image</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">image</span></code> (flat <code class="docutils literal notranslate"><span class="pre">Uint8Array</span></code>), <code class="docutils literal notranslate"><span class="pre">width</span></code>, <code class="docutils literal notranslate"><span class="pre">height</span></code>, <code class="docutils literal notranslate"><span class="pre">depth</span></code>, <code class="docutils literal notranslate"><span class="pre">pixel_format</span></code>, <code class="docutils literal notranslate"><span class="pre">timestamp</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bytes</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cnt</span></code> (<code class="docutils literal notranslate"><span class="pre">Uint8Array</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">object</span></code></p></td>
+<td><p>any JSON-compatible fields</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">meta</span></code> is any JSON-compatible object, and it travels with the message through
+the whole pipeline. Sampling rate, chunking and timestamps are the business of
+whoever feeds the pipeline: nothing in the nodes is configured about the page.</p>
+<p>An image is rebuilt as <code class="docutils literal notranslate"><span class="pre">(height,</span> <span class="pre">width,</span> <span class="pre">depth)</span></code> in the nodes, so <code class="docutils literal notranslate"><span class="pre">width</span></code>,
+<code class="docutils literal notranslate"><span class="pre">height</span></code> and <code class="docutils literal notranslate"><span class="pre">depth</span></code> must be set for a node to see anything but a flat array.
+An unknown <code class="docutils literal notranslate"><span class="pre">kind</span></code>, or an unknown field, is an error: it reaches <code class="docutils literal notranslate"><span class="pre">onError</span></code> and
+the message is dropped.</p>
+</section>
+<section id="errors-in-short">
+<h2>Errors, in short<a class="headerlink" href="#errors-in-short" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>What</p></th>
+<th class="head"><p>Where it shows</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Invalid configuration, a node that cannot be built</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">jt.pipeline()</span></code> rejects</p></td>
+</tr>
+<tr class="row-odd"><td><p>A Worker that does not answer before the pipeline runs</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Juturna.create()</span></code> or <code class="docutils literal notranslate"><span class="pre">jt.pipeline()</span></code> rejects; in <code class="docutils literal notranslate"><span class="pre">pipe.start()</span></code>, <code class="docutils literal notranslate"><span class="pre">pipe.onWorkerLost</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Invalid message</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pipe.onError</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Message too big for a queue between Workers</p></td>
+<td><p>Logged by Juturna; <code class="docutils literal notranslate"><span class="pre">status().nodes[...].health.update_failures</span></code> of the sender counts it</p></td>
+</tr>
+<tr class="row-even"><td><p>A Python exception inside a node</p></td>
+<td><p>Logged by Juturna; <code class="docutils literal notranslate"><span class="pre">status().nodes[...].health</span></code> counts it. The node keeps running.</p></td>
+</tr>
+<tr class="row-odd"><td><p>A callback of <code class="docutils literal notranslate"><span class="pre">onTelemetry</span></code> or <code class="docutils literal notranslate"><span class="pre">output().on</span></code> that throws</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pipe.onError</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Loss of a Worker</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pipe.onWorkerLost</span></code> and <code class="docutils literal notranslate"><span class="pre">pipe.onError</span></code>; <code class="docutils literal notranslate"><span class="pre">status()</span></code>; <code class="docutils literal notranslate"><span class="pre">pipe.onWorkerRestarted</span></code> if it comes back</p></td>
+</tr>
+<tr class="row-odd"><td><p>A callback of <code class="docutils literal notranslate"><span class="pre">onWorkerLost</span></code> or <code class="docutils literal notranslate"><span class="pre">onWorkerRestarted</span></code> that throws</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pipe.onError</span></code>; the recovery goes on</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">feed()</span></code> or <code class="docutils literal notranslate"><span class="pre">port()</span></code> to a lost Worker</p></td>
+<td><p>throws</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="development.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Development</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="demos.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Demos</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2026, Meetecho
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            <div class="icons">
+              <a class="muted-link " href="https://github.com/meetecho/juturna" aria-label="GitHub">
+                <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 .5a11.5 11.5 0 00-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 015.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0012 .5z"></path>
+                </svg>
+            </a>
+              <a class="muted-link " href="https://www.meetecho.com/en/?utm_source=juturna-docs&utm_medium=docs&utm_campaign=juturna3&amp;utm_content=browser/api" aria-label="Meetecho">
+                <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24">
+                    <path fill-rule="evenodd" d="M4.44,15.54 C4.44,15.54 4.44,21.60 4.44,21.60 4.44,21.60 6.42,21.60 6.42,21.60 6.42,21.60 8.40,21.60 8.40,21.60 8.40,21.60 8.42,18.44 8.42,18.44 8.46,15.54 8.47,15.30 8.66,15.34 8.87,15.37 11.22,16.72 11.70,17.08 11.92,17.24 11.99,17.22 12.60,16.80 13.34,16.30 15.17,15.24 15.28,15.24 15.32,15.24 15.36,16.67 15.36,18.42 15.36,18.42 15.36,21.60 15.36,21.60 15.36,21.60 17.34,21.60 17.34,21.60 17.34,21.60 19.32,21.60 19.32,21.60 19.32,21.60 19.32,15.54 19.32,15.54 19.32,15.54 19.32,9.48 19.32,9.48 19.32,9.48 17.34,9.48 17.34,9.48 17.34,9.48 15.36,9.48 15.36,9.48 15.36,9.48 15.36,10.18 15.36,10.18 15.36,10.18 15.36,10.88 15.36,10.88 15.36,10.88 13.63,12.04 13.63,12.04 13.63,12.04 11.92,13.18 11.92,13.18 11.92,13.18 10.16,12.02 10.16,12.02 10.16,12.02 8.41,10.86 8.41,10.86 8.41,10.86 8.40,10.16 8.40,10.16 8.40,10.16 8.40,9.48 8.40,9.48 8.40,9.48 6.42,9.48 6.42,9.48 6.42,9.48 4.44,9.48 4.44,9.48 4.44,9.48 4.44,15.54 4.44,15.54 Z M16.25,2.81 C15.20,3.26 14.52,4.32 14.52,5.46 14.52,6.26 14.71,6.76 15.25,7.38 15.79,7.98 16.45,8.28 17.32,8.28 18.49,8.28 19.45,7.68 19.93,6.66 20.22,6.02 20.23,4.90 19.93,4.26 19.69,3.71 18.98,3.05 18.41,2.81 17.90,2.59 16.74,2.60 16.25,2.81 Z M5.15,2.99 C3.12,4.07 3.11,6.89 5.15,7.94 7.60,9.22 10.25,6.65 9.01,4.21 8.26,2.75 6.59,2.22 5.15,2.99Z"></path>
+                </svg>
+            </a>
+              
+            </div>
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">API reference</a><ul>
+<li><a class="reference internal" href="#juturna"><code class="docutils literal notranslate"><span class="pre">Juturna</span></code></a><ul>
+<li><a class="reference internal" href="#juturna-create-options-promise-juturna"><code class="docutils literal notranslate"><span class="pre">Juturna.create(options?):</span> <span class="pre">Promise&lt;Juturna&gt;</span></code></a></li>
+<li><a class="reference internal" href="#jt-pipeline-config-promise-pipeline"><code class="docutils literal notranslate"><span class="pre">jt.pipeline(config):</span> <span class="pre">Promise&lt;Pipeline&gt;</span></code></a></li>
+<li><a class="reference internal" href="#jt-terminate"><code class="docutils literal notranslate"><span class="pre">jt.terminate()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#pipeline"><code class="docutils literal notranslate"><span class="pre">Pipeline</span></code></a><ul>
+<li><a class="reference internal" href="#pipe-input-name-feed-port"><code class="docutils literal notranslate"><span class="pre">pipe.input(name):</span> <span class="pre">{</span> <span class="pre">feed,</span> <span class="pre">port</span> <span class="pre">}</span></code></a></li>
+<li><a class="reference internal" href="#pipe-output-name-on"><code class="docutils literal notranslate"><span class="pre">pipe.output(name):</span> <span class="pre">{</span> <span class="pre">on</span> <span class="pre">}</span></code></a></li>
+<li><a class="reference internal" href="#pipe-onerror-callback-unsubscribe"><code class="docutils literal notranslate"><span class="pre">pipe.onError(callback):</span> <span class="pre">unsubscribe</span></code></a></li>
+<li><a class="reference internal" href="#pipe-onworkerlost-callback-unsubscribe"><code class="docutils literal notranslate"><span class="pre">pipe.onWorkerLost(callback):</span> <span class="pre">unsubscribe</span></code></a></li>
+<li><a class="reference internal" href="#pipe-onworkerrestarted-callback-unsubscribe"><code class="docutils literal notranslate"><span class="pre">pipe.onWorkerRestarted(callback):</span> <span class="pre">unsubscribe</span></code></a></li>
+<li><a class="reference internal" href="#pipe-ontelemetry-callback-unsubscribe"><code class="docutils literal notranslate"><span class="pre">pipe.onTelemetry(callback):</span> <span class="pre">unsubscribe</span></code></a></li>
+<li><a class="reference internal" href="#pipe-start-promise-void"><code class="docutils literal notranslate"><span class="pre">pipe.start():</span> <span class="pre">Promise&lt;void&gt;</span></code></a></li>
+<li><a class="reference internal" href="#pipe-stop-promise-void"><code class="docutils literal notranslate"><span class="pre">pipe.stop():</span> <span class="pre">Promise&lt;void&gt;</span></code></a></li>
+<li><a class="reference internal" href="#pipe-destroy-promise-void"><code class="docutils literal notranslate"><span class="pre">pipe.destroy():</span> <span class="pre">Promise&lt;void&gt;</span></code></a></li>
+<li><a class="reference internal" href="#pipe-telemetry-promise-object"><code class="docutils literal notranslate"><span class="pre">pipe.telemetry():</span> <span class="pre">Promise&lt;object[]&gt;</span></code></a></li>
+<li><a class="reference internal" href="#pipe-status-promise-object"><code class="docutils literal notranslate"><span class="pre">pipe.status():</span> <span class="pre">Promise&lt;object&gt;</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#prefetch-urls-options-promise-void"><code class="docutils literal notranslate"><span class="pre">prefetch(urls,</span> <span class="pre">options?):</span> <span class="pre">Promise&lt;void&gt;</span></code></a></li>
+<li><a class="reference internal" href="#in-a-worker-self-juturnafetch-url-promise-response">In a Worker: <code class="docutils literal notranslate"><span class="pre">self.juturnaFetch(url):</span> <span class="pre">Promise&lt;Response&gt;</span></code></a></li>
+<li><a class="reference internal" href="#configuration">Configuration</a></li>
+<li><a class="reference internal" href="#messages">Messages</a></li>
+<li><a class="reference internal" href="#errors-in-short">Errors, in short</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=acc74ff5"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script src="../_static/js/jt_hero.js?v=414bbc50"></script>
+    <script src="../_static/js/jt_toc.js?v=bfeeb3f6"></script>
+    </body>
+</html>
