@@ -24,8 +24,12 @@ class RequestContext:
         self.future = futures.Future()
         self.timeout = timeout
         self.state_key = state_key
-        # set for a stateless client only, otherwise the state is in the store
+        # the state of a stateless client; for a sticky one, the copy of its
+        # kept state that the update works on, set when the update starts
         self.state = state
+        # the kept state the sticky copy was taken from, replaced by the copy
+        # only while it is still the kept one
+        self.kept: State | None = None
         # the message queued on the node for this request
         self.message = message
         self.output: Message | None = None

@@ -206,13 +206,17 @@ class MessagingServiceImpl(messaging_service_pb2_grpc.MessagingServiceServicer):
             state = request.state
         else:
             with self._state_lock:
-                state = self._state_store.get(
-                    request.state_key, Node.SKIP_UPDATE
-                )
+                kept = self._state_store.get(request.state_key)
 
-        if state is not Node.SKIP_UPDATE:
-            with self.requests_lock:
-                self._current = (message.id, threading.get_ident())
+            if kept is None:
+                return Node.SKIP_UPDATE
+
+            # a shallow copy, kept by _update_done only if the update succeeds
+            request.kept = kept
+            state = request.state = State(kept)
+
+        with self.requests_lock:
+            self._current = (message.id, threading.get_ident())
 
         return state
 
@@ -350,6 +354,15 @@ class MessagingServiceImpl(messaging_service_pb2_grpc.MessagingServiceServicer):
         if request is None:
             return
 
+        if error is None:
+            with self._state_lock:
+                # not for stateless requests, nor for a state dropped or
+                # seeded again meanwhile
+                kept = self._state_store.get(request.state_key)
+
+                if request.kept is not None and kept is request.kept:
+                    self._state_store[request.state_key] = request.state
+
         try:
             if error is not None:
                 request.future.set_exception(
@@ -370,10 +383,11 @@ class MessagingServiceImpl(messaging_service_pb2_grpc.MessagingServiceServicer):
         """
         Create the state of a client from its copy, if it is not known yet.
 
-        Once created, the state here is the one the node updates, and the
-        client copy only mirrors it through the response snapshots. A client
-        copy sent later is not applied, or it could undo the changes made by
-        requests the client has not seen the response of yet.
+        Once created, the state here is the one each successful update
+        replaces, and the client copy only mirrors it through the response
+        snapshots. A client copy sent later is not applied, or it could undo
+        the changes made by requests the client has not seen the response of
+        yet.
 
         Raises
         ------

@@ -56,6 +56,7 @@ class Accumulator(Node):
 
     def update(self, message, state=None):
         if message.payload['n'] < 0:
+            state['failed'] = message.payload['n']
             raise ValueError('negative value')
 
         if message.payload['n'] == 0:
@@ -76,8 +77,8 @@ class Accumulator(Node):
 
             return
 
-        pending = state.setdefault('pending', list())
-        pending.append(message.payload['n'])
+        pending = [*state.get('pending', list()), message.payload['n']]
+        state['pending'] = pending
 
         if len(pending) < 3:
             return
@@ -85,7 +86,7 @@ class Accumulator(Node):
         self.transmit(
             Message(creator=self.name, payload=ObjectPayload(sum=sum(pending)))
         )
-        pending.clear()
+        state['pending'] = list()
 
 
 class _Context:
@@ -523,6 +524,70 @@ def test_failing_update_is_answered_at_once(replicas):
     assert time.monotonic() - start < 1, 'request waited for its timeout'
     assert code.name == 'INTERNAL'
     assert 'negative value' in details
+
+
+@pytest.mark.parametrize('stateless', [False, True], ids=['sticky', 'stateless'])
+def test_failed_update_leaves_no_trace_in_the_state(replicas, stateless):
+    service = replicas[0]
+    state = _call(service, 'p', 'w', {}, n=1, stateless=stateless)['state']
+    code, _ = _call(service, 'p', 'w', state, n=-1, stateless=stateless)
+    response = _call(service, 'p', 'w', state, n=2, stateless=stateless)
+
+    assert code.name == 'INTERNAL'
+    assert response['state'] == {'pending': [1, 2]}
+
+
+@pytest.mark.parametrize('stateless', [False, True], ids=['sticky', 'stateless'])
+def test_update_of_a_timed_out_request_leaves_no_trace_in_the_state(
+    service, wait_for_condition, stateless
+):
+    state = _call(service, 'p', 'w', {}, stateless=stateless)['state']
+    service.node.gate.clear()
+    results = list()
+    sender = threading.Thread(
+        target=lambda: results.append(
+            _call(service, 'p', 'w', state, timeout=1, stateless=stateless)
+        )
+    )
+
+    sender.start()
+
+    assert wait_for_condition(lambda: service.node.calls == 2, timeout=5)
+
+    sender.join()
+    service.node.gate.set()
+
+    # processed after the timed-out update, which has ended by then
+    response = _call(service, 'p', 'w', state, stateless=stateless)
+
+    assert results[0][0].name == 'DEADLINE_EXCEEDED'
+    assert response['state'] == {'count': 2}
+
+
+def test_stateless_request_does_not_change_the_state_kept_for_its_key(
+    service,
+):
+    _call(service, 'p', 'w', {})
+    _call(service, 'p', 'w', {'count': 100}, stateless=True)
+
+    assert service._state_store[('p', 'w', SESSION)] == {'count': 1}
+
+
+def test_update_does_not_bring_back_the_state_of_an_ended_session(
+    service, wait_for_condition
+):
+    service.node.gate.clear()
+    sender = threading.Thread(target=_call, args=(service, 'p', 'w', {}))
+
+    sender.start()
+
+    assert wait_for_condition(lambda: service.node.calls == 1, timeout=5)
+
+    service.EndSession(_envelope('p', 'w', None), _Context())
+    service.node.gate.set()
+    sender.join(timeout=5.0)
+
+    assert ('p', 'w', SESSION) not in service._state_store
 
 
 def test_stateless_state_keeps_its_types_between_replicas(replicas):

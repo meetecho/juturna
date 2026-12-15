@@ -88,14 +88,14 @@ enforcing timeouts), it keeps the pending ones in its state, available in
 .. code-block:: python
 
    def update(self, message: Message, **kwargs):
-       pending = kwargs['state'].setdefault('pending', {'audio': [], 'video': []})
-       pending[message.creator].append(message)
+       state = kwargs['state']
+       state[message.creator] = [*state.get(message.creator, []), message]
 
-       if not (pending['audio'] and pending['video']):
+       if not (state.get('audio') and state.get('video')):
            return
 
-       audio = pending['audio'].pop(0)
-       video = pending['video'].pop(0)
+       audio, video = state['audio'][0], state['video'][0]
+       state['audio'], state['video'] = state['audio'][1:], state['video'][1:]
 
        ...
 
@@ -103,6 +103,12 @@ The state is kept by the pipeline for the whole life of the node, across
 ``stop()`` and ``start()``, and ``kill()`` does not clear it. A node is
 responsible for discarding the messages it no longer needs, so that its state
 does not grow forever.
+
+Change the state by assigning its keys (``state['audio'] = ...``), not by
+changing in place the values it already holds. A remote service runs
+``update()`` on a shallow copy of the state and keeps it only when
+``update()`` succeeds (see :doc:`remote`): a value changed in place before
+``update()`` fails stays changed.
 
 Only messages travel
 --------------------

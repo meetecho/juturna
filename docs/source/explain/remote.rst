@@ -57,6 +57,14 @@ gets a state of its own and a pipeline started again does not continue from
 its previous run. A sticky warp node that is destroyed tells the service,
 which drops its state at once.
 
+A sticky service keeps the state an update leaves only when ``update()``
+returns without raising and its request is still waiting: an update that
+fails, or that ends after its request timed out or its client went away,
+leaves the state as it was, as it does without ``sticky``. A request that
+then fails with ``DATA_LOSS`` keeps its state, and so does one whose wait
+times out in the instant ``update()`` returns. The node works on a shallow copy of the state, so it must assign
+new values rather than change the ones it holds in place (see :doc:`nodes`).
+
 In both cases the remote service answers when ``update()`` returns. A message
 that the node keeps in its state without transmitting anything gets an empty
 response at once, and the warp node transmits nothing downstream.
