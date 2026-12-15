@@ -583,7 +583,9 @@ class Node[T_Input, T_Output]:
             The message received from an upstream node.
         kwargs : dict
             ``state`` is the ``State`` the pipeline keeps for the node across
-            messages.
+            messages. Change it by assigning its keys, not by changing the
+            values it holds in place: a remote service passes a shallow copy
+            and drops it when ``update()`` fails.
 
         """
         ...
